@@ -3,8 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import {
   Users, CalendarDays, MessageCircle, ClipboardList,
-  Plus, RefreshCw, Clock, CheckCircle2, Circle,
-  UserRound, Stethoscope
+  Plus, RefreshCw, UserRound, Stethoscope, Send,
+  LockKeyhole, UsersRound
 } from 'lucide-react';
 
 function dateLabel(value) {
@@ -16,6 +16,8 @@ function dateLabel(value) {
 }
 
 export default function CollaborativeCare({ patient, profile, session }) {
+  const isProfessional = profile?.role === 'professional';
+
   const [tab, setTab] = useState('team');
   const [team, setTeam] = useState([]);
   const [timeline, setTimeline] = useState([]);
@@ -29,7 +31,13 @@ export default function CollaborativeCare({ patient, profile, session }) {
 
   const [timelineTitle, setTimelineTitle] = useState('');
   const [timelineDescription, setTimelineDescription] = useState('');
+
   const [message, setMessage] = useState('');
+  const [messageScope, setMessageScope] = useState(
+    isProfessional ? 'professionals_all' : 'care_team'
+  );
+  const [recipientId, setRecipientId] = useState('');
+
   const [planTitle, setPlanTitle] = useState('');
   const [planDescription, setPlanDescription] = useState('');
   const [selectedPlan, setSelectedPlan] = useState('');
@@ -85,7 +93,7 @@ export default function CollaborativeCare({ patient, profile, session }) {
 
     const memberIds = [
       patient.id,
-      ...((teamResult.data || []).map(member => member.member_id))
+      ...(teamResult.data || []).map(member => member.member_id)
     ];
 
     const uniqueIds = [...new Set(memberIds)];
@@ -120,6 +128,7 @@ export default function CollaborativeCare({ patient, profile, session }) {
     ]);
 
     const planData = planResult.data || [];
+
     setTimeline(timelineResult.data || []);
     setMessages(messageResult.data || []);
     setPlans(planData);
@@ -132,7 +141,7 @@ export default function CollaborativeCare({ patient, profile, session }) {
         .order('created_at', { ascending: false });
 
       if (itemsError) {
-        setError('Os planos foram carregados, mas não foi possível carregar as intervenções: ' + itemsError.message);
+        setError('Não foi possível carregar as intervenções: ' + itemsError.message);
       }
 
       setItems(planItems || []);
@@ -178,6 +187,12 @@ export default function CollaborativeCare({ patient, profile, session }) {
 
   async function submitMessage(e) {
     e.preventDefault();
+
+    if (messageScope === 'professional_direct' && !recipientId) {
+      setError('Escolhe o profissional a quem queres enviar a mensagem.');
+      return;
+    }
+
     setSaving(true);
     setError('');
     setSuccess('');
@@ -187,7 +202,10 @@ export default function CollaborativeCare({ patient, profile, session }) {
       .insert({
         patient_id: patient.id,
         author_id: session.user.id,
-        message: message.trim()
+        message_text: message.trim(),
+        message_scope: messageScope,
+        recipient_id:
+          messageScope === 'professional_direct' ? recipientId : null
       });
 
     setSaving(false);
@@ -198,7 +216,9 @@ export default function CollaborativeCare({ patient, profile, session }) {
     }
 
     setMessage('');
-    setSuccess('Mensagem enviada à equipa.');
+    setRecipientId('');
+
+    setSuccess('Mensagem enviada com sucesso.');
     await loadData();
   }
 
@@ -234,7 +254,7 @@ export default function CollaborativeCare({ patient, profile, session }) {
     e.preventDefault();
 
     if (!selectedPlan) {
-      setError('Escolha primeiro um plano de cuidados.');
+      setError('Escolhe primeiro um plano de cuidados.');
       return;
     }
 
@@ -295,6 +315,16 @@ export default function CollaborativeCare({ patient, profile, session }) {
     return found?.person?.full_name || 'Membro da equipa';
   };
 
+  const messageTypeLabel = item => {
+    if (item.message_scope === 'professional_direct') {
+      return 'Mensagem privada';
+    }
+    if (item.message_scope === 'care_team') {
+      return 'Partilhada com a equipa';
+    }
+    return 'Todos os profissionais';
+  };
+
   if (loading) {
     return (
       <div className="content-card">
@@ -312,7 +342,7 @@ export default function CollaborativeCare({ patient, profile, session }) {
           {' '}Equipa e plano de cuidados
         </h3>
         <p className="muted">
-          Informação partilhada entre os profissionais associados a este doente.
+          Informação organizada para facilitar a colaboração no acompanhamento do doente.
         </p>
       </div>
 
@@ -370,10 +400,20 @@ export default function CollaborativeCare({ patient, profile, session }) {
 
           <form onSubmit={submitTimeline} className="collaborative-form">
             <label>Título da atualização
-              <input value={timelineTitle} onChange={e => setTimelineTitle(e.target.value)} required placeholder="Ex.: Reunião da equipa"/>
+              <input
+                value={timelineTitle}
+                onChange={e => setTimelineTitle(e.target.value)}
+                required
+                placeholder="Ex.: Reunião da equipa"
+              />
             </label>
             <label>Descrição
-              <textarea rows="3" value={timelineDescription} onChange={e => setTimelineDescription(e.target.value)} placeholder="Descreva a atualização..."/>
+              <textarea
+                rows="3"
+                value={timelineDescription}
+                onChange={e => setTimelineDescription(e.target.value)}
+                placeholder="Descreve a atualização..."
+              />
             </label>
             <button className="button" disabled={saving}>
               <Plus size={16}/> Publicar atualização
@@ -387,7 +427,9 @@ export default function CollaborativeCare({ patient, profile, session }) {
                 <div>
                   <strong>{event.title}</strong>
                   <p>{event.description}</p>
-                  <small className="muted">{personName(event.created_by)} · {dateLabel(event.created_at)}</small>
+                  <small className="muted">
+                    {personName(event.created_by)} · {dateLabel(event.created_at)}
+                  </small>
                 </div>
               </article>
             )) : <p className="muted">Ainda não existem atualizações na timeline.</p>}
@@ -397,24 +439,96 @@ export default function CollaborativeCare({ patient, profile, session }) {
 
       {tab === 'messages' && (
         <div>
-          <h4>Comunicação entre profissionais</h4>
+          <h4>Comunicação</h4>
+          <p className="muted">
+            Escolhe quem deve receber a mensagem. As mensagens privadas só são visíveis aos profissionais envolvidos.
+          </p>
+
           <form onSubmit={submitMessage} className="collaborative-form">
-            <label>Nova mensagem para a equipa
-              <textarea rows="4" value={message} onChange={e => setMessage(e.target.value)} required placeholder="Escreva uma atualização para os profissionais associados..."/>
+            <label>Enviar mensagem para
+              <select
+                value={messageScope}
+                onChange={e => {
+                  setMessageScope(e.target.value);
+                  setRecipientId('');
+                }}
+              >
+                {isProfessional && (
+                  <>
+                    <option value="professional_direct">Um profissional específico</option>
+                    <option value="professionals_all">Todos os profissionais do doente</option>
+                  </>
+                )}
+                <option value="care_team">Toda a equipa de cuidados</option>
+              </select>
             </label>
+
+            {messageScope === 'professional_direct' && (
+              <label>Escolher profissional
+                <select
+                  value={recipientId}
+                  onChange={e => setRecipientId(e.target.value)}
+                  required
+                >
+                  <option value="">Selecionar profissional...</option>
+                  {professionals
+                    .filter(member => member.member_id !== session.user.id)
+                    .map(member => (
+                      <option key={member.member_id} value={member.member_id}>
+                        {member.person.full_name} — {member.person.professional_specialty || 'Profissional de saúde'}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+
+            <label>Mensagem
+              <textarea
+                rows="4"
+                value={message}
+                onChange={e => setMessage(e.target.value)}
+                required
+                placeholder="Escreve aqui a tua mensagem..."
+              />
+            </label>
+
             <button className="button" disabled={saving}>
-              <MessageCircle size={16}/> Enviar mensagem
+              <Send size={16}/> {saving ? 'A enviar...' : 'Enviar mensagem'}
             </button>
           </form>
 
-          <div className="collaborative-list">
-            {messages.length ? messages.map(item => (
-              <article className="collaborative-message" key={item.id}>
-                <strong>{personName(item.author_id)}</strong>
-                <p>{item.message}</p>
-                <small className="muted">{dateLabel(item.created_at)}</small>
-              </article>
-            )) : <p className="muted">Ainda não existem mensagens da equipa.</p>}
+          <div style={{ marginTop: 28 }}>
+            <h4>Mensagens</h4>
+
+            <div className="collaborative-list">
+              {messages.length ? messages.map(item => (
+                <article className="collaborative-message" key={item.id}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 6 }}>
+                    {item.message_scope === 'professional_direct'
+                      ? <LockKeyhole size={15}/>
+                      : item.message_scope === 'care_team'
+                        ? <UsersRound size={15}/>
+                        : <Stethoscope size={15}/>}
+                    <small className="muted">{messageTypeLabel(item)}</small>
+                  </div>
+
+                  <strong>{personName(item.author_id)}</strong>
+
+                  {item.message_scope === 'professional_direct' && (
+                    <p className="muted" style={{ margin: '4px 0' }}>
+                      Para: {personName(item.recipient_id)}
+                    </p>
+                  )}
+
+                  <p>{item.message_text}</p>
+                  <small className="muted">{dateLabel(item.created_at)}</small>
+                </article>
+              )) : (
+                <p className="muted">
+                  Ainda não existem mensagens visíveis para a tua conta.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -425,10 +539,20 @@ export default function CollaborativeCare({ patient, profile, session }) {
 
           <form onSubmit={submitPlan} className="collaborative-form">
             <label>Nome do plano
-              <input value={planTitle} onChange={e => setPlanTitle(e.target.value)} required placeholder="Ex.: Plano de conforto e bem-estar"/>
+              <input
+                value={planTitle}
+                onChange={e => setPlanTitle(e.target.value)}
+                required
+                placeholder="Ex.: Plano de conforto e bem-estar"
+              />
             </label>
             <label>Descrição e objetivos gerais
-              <textarea rows="3" value={planDescription} onChange={e => setPlanDescription(e.target.value)} placeholder="Descreva os objetivos do plano..."/>
+              <textarea
+                rows="3"
+                value={planDescription}
+                onChange={e => setPlanDescription(e.target.value)}
+                placeholder="Descreve os objetivos do plano..."
+              />
             </label>
             <button className="button" disabled={saving}>
               <Plus size={16}/> Criar plano
@@ -446,7 +570,11 @@ export default function CollaborativeCare({ patient, profile, session }) {
 
               <label className="plan-select">
                 Adicionar intervenção a este plano
-                <button type="button" className="button secondary" onClick={() => setSelectedPlan(plan.id)}>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => setSelectedPlan(plan.id)}
+                >
                   {selectedPlan === plan.id ? 'Plano selecionado' : 'Selecionar plano'}
                 </button>
               </label>
@@ -461,7 +589,10 @@ export default function CollaborativeCare({ patient, profile, session }) {
                       {item.due_date ? ` · Prazo: ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}
                     </small>
                   </div>
-                  <select value={item.status} onChange={e => updateItemStatus(item, e.target.value)}>
+                  <select
+                    value={item.status}
+                    onChange={e => updateItemStatus(item, e.target.value)}
+                  >
                     <option value="por_iniciar">Por iniciar</option>
                     <option value="em_curso">Em curso</option>
                     <option value="concluido">Concluído</option>
@@ -475,10 +606,20 @@ export default function CollaborativeCare({ patient, profile, session }) {
             <form onSubmit={submitItem} className="collaborative-form">
               <h4>Nova intervenção</h4>
               <label>Intervenção / objetivo
-                <input value={itemTitle} onChange={e => setItemTitle(e.target.value)} required placeholder="Ex.: Rever controlo da dor"/>
+                <input
+                  value={itemTitle}
+                  onChange={e => setItemTitle(e.target.value)}
+                  required
+                  placeholder="Ex.: Rever controlo da dor"
+                />
               </label>
               <label>Descrição
-                <textarea rows="2" value={itemDescription} onChange={e => setItemDescription(e.target.value)} placeholder="Detalhes da intervenção..."/>
+                <textarea
+                  rows="2"
+                  value={itemDescription}
+                  onChange={e => setItemDescription(e.target.value)}
+                  placeholder="Detalhes da intervenção..."
+                />
               </label>
               <label>Profissional responsável
                 <select value={assignedTo} onChange={e => setAssignedTo(e.target.value)}>
@@ -491,7 +632,11 @@ export default function CollaborativeCare({ patient, profile, session }) {
                 </select>
               </label>
               <label>Data prevista
-                <input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)}/>
+                <input
+                  type="date"
+                  value={dueDate}
+                  onChange={e => setDueDate(e.target.value)}
+                />
               </label>
               <button className="button" disabled={saving}>
                 <Plus size={16}/> Adicionar intervenção

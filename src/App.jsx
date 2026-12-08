@@ -992,11 +992,50 @@ const patientsWithoutRecords = patients.filter(
               <div className="art-plant plant-left">✧</div>
               <div className="art-plant plant-right">✧</div>
 
-              <div className="landing-people">
-                <span className="person person-caregiver">👩🏻</span>
-                <span className="person person-patient">👵🏻</span>
-                <span className="person person-clinician">🧑🏻‍⚕️</span>
-              </div>
+            
+<div className="landing-people landing-illustrations">
+
+  {/* Doente */}
+  <svg viewBox="0 0 120 160" className="character">
+    <path d="M22 160 Q24 105 60 105 Q96 105 98 160Z" fill="#C99ACF"/>
+    <path d="M39 76 Q30 43 48 25 Q68 8 87 30 Q101 49 83 83Z" fill="#D9C5D9"/>
+    <ellipse cx="60" cy="58" rx="27" ry="33" fill="#F2D2C0"/>
+    <path d="M33 53 Q29 18 59 17 Q94 15 89 55 Q76 34 61 34 Q45 37 33 53Z" fill="#D9C5D9"/>
+    <circle cx="50" cy="58" r="2" fill="#624B65"/>
+    <circle cx="70" cy="58" r="2" fill="#624B65"/>
+    <path d="M54 72 Q60 77 66 72" fill="none" stroke="#A96E79" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M45 52 Q52 48 56 52 M65 52 Q70 48 76 52" fill="none" stroke="#8E7187" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M42 110 Q60 125 78 110" fill="none" stroke="#F8EAF5" strokeWidth="3"/>
+  </svg>
+
+  {/* Cuidador */}
+  <svg viewBox="0 0 120 160" className="character">
+    <path d="M17 160 Q20 103 60 103 Q100 103 103 160Z" fill="#D58DB6"/>
+    <path d="M31 73 Q21 34 48 19 Q79 4 91 39 Q101 68 83 91 L38 91Z" fill="#65465C"/>
+    <ellipse cx="60" cy="58" rx="26" ry="32" fill="#F4CFB9"/>
+    <path d="M34 54 Q34 19 63 22 Q89 23 87 54 Q75 37 60 37 Q44 38 34 54Z" fill="#65465C"/>
+    <circle cx="50" cy="58" r="2" fill="#594452"/>
+    <circle cx="70" cy="58" r="2" fill="#594452"/>
+    <path d="M53 72 Q60 78 67 72" fill="none" stroke="#A96E79" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M37 110 Q60 128 83 110" fill="none" stroke="#F8EAF5" strokeWidth="3"/>
+  </svg>
+
+  {/* Profissional de saúde */}
+  <svg viewBox="0 0 120 160" className="character">
+    <path d="M17 160 Q20 103 60 103 Q100 103 103 160Z" fill="#F7F2FA" stroke="#B99BCB" strokeWidth="2"/>
+    <path d="M34 54 Q30 18 60 17 Q91 18 87 57 L81 80 L39 80Z" fill="#60495F"/>
+    <ellipse cx="60" cy="58" rx="25" ry="31" fill="#F0CFBA"/>
+    <path d="M35 48 Q39 20 64 24 Q83 24 85 48 Q67 38 52 38Z" fill="#60495F"/>
+    <circle cx="50" cy="58" r="2" fill="#594452"/>
+    <circle cx="70" cy="58" r="2" fill="#594452"/>
+    <path d="M54 72 Q60 77 66 72" fill="none" stroke="#A96E79" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M44 108 L60 132 L76 108" fill="none" stroke="#B99BCB" strokeWidth="3"/>
+    <path d="M60 132 Q49 143 60 149 Q71 143 60 132Z" fill="none" stroke="#8D6A9B" strokeWidth="2"/>
+    <path d="M42 107 L31 119 M78 107 L89 119" stroke="#B99BCB" strokeWidth="3" strokeLinecap="round"/>
+  </svg>
+
+</div>
+
 
               <div className="art-caption">
                 <Heart size={16} fill="currentColor" />

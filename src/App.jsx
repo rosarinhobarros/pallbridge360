@@ -2140,7 +2140,7 @@ const patientsWithoutRecords = patients.filter(
           <span>PallBridge <b>360</b></span>
         </div>
 
-        <p>Da pessoa à ação. Em todas as dimensões do cuidado.</p>
+        <p>Da pessoa à ação. Em todas as dimensões do seu cuidado.</p>
 
         <small>
           Plataforma de apoio à comunicação e continuidade dos cuidados.

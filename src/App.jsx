@@ -964,76 +964,80 @@ const patientsWithoutRecords = patients.filter(
         </div>
       )}
 
+      
       {page === 'home' && (
-        <main>
-          <section className="hero">
-            <div className="hero-copy">
-              <span className="eyebrow"><Sparkles size={14}/> Cuidado contínuo e integrado</span>
+        <main className="landing">
 
+          <section className="hero landing-hero">
+            <div className="hero-copy">
               <h1>
-                Cuidar é estar presente. <em>Em todas as dimensões.</em>
+                Cuidar é estar presente.
+                <em>Em todas as dimensões.</em>
               </h1>
 
+              <div className="hero-underline"></div>
+
               <p>
-                Uma plataforma que aproxima pessoas, cuidadores e profissionais de saúde,
-                promovendo um acompanhamento mais próximo, contínuo e centrado nas necessidades de cada pessoa.
+                Uma plataforma que aproxima doentes, cuidadores e profissionais
+                de saúde, promovendo um acompanhamento mais humano, contínuo
+                e integrado de cuidados paliativos.
               </p>
-
-              <button className="button" onClick={() => go('register')}>
-                Começar agora <ArrowRight size={17}/>
-              </button>
-
-              <div className="hero-proof">
-                <span><ShieldCheck size={16}/> Cuidado centrado na pessoa</span>
-                <span><Users size={16}/> Trabalho em equipa</span>
-              </div>
             </div>
 
-            <div className="hero-art">
-              <div className="art-orb orb-one"></div>
-              <div className="art-orb orb-two"></div>
+            <div className="hero-art landing-art">
+              <div className="art-sun"></div>
+              <div className="art-hill hill-back"></div>
+              <div className="art-hill hill-front"></div>
 
-              <div className="art-card">
-                <div className="art-people">
-                  <span>👵🏻</span><span>👩🏻</span><span>🧑🏻‍⚕️</span>
-                </div>
-                <div className="art-labels">
-                  <b>Doente</b><b>Cuidador</b><b>Profissional de saúde</b>
-                </div>
-                <div className="art-message">
-                  <Heart size={17} fill="currentColor"/>
-                  Cuidar em conjunto faz a diferença
-                </div>
+              <div className="art-plant plant-left">✧</div>
+              <div className="art-plant plant-right">✧</div>
+
+              <div className="landing-people">
+                <span className="person person-caregiver">👩🏻</span>
+                <span className="person person-patient">👵🏻</span>
+                <span className="person person-clinician">🧑🏻‍⚕️</span>
               </div>
 
-              <div className="float-pill pill-a">♡ Bem-estar</div>
-              <div className="float-pill pill-b">✧ Acompanhamento</div>
+              <div className="art-caption">
+                <Heart size={16} fill="currentColor" />
+                Cuidar em conjunto faz a diferença
+              </div>
             </div>
           </section>
 
-          <section className="section" id="access">
-            <div className="section-heading">
-              <span className="eyebrow">A sua área</span>
-              <h2>Uma plataforma, três perspetivas.</h2>
-              <p>Escolha o seu perfil para conhecer as funcionalidades.</p>
-            </div>
-
+          <section className="section landing-access" id="access">
             <div className="role-grid">
               {Object.entries(roles).map(([key, item]) => {
                 const Icon = item.icon;
 
-                return (
-                  <article className="role-card" key={key}>
-                    <div className="role-icon"><Icon size={25}/></div>
-                    <h3>Sou {item.label.toLowerCase()}</h3>
-                    <p>{item.intro}</p>
+                const descriptions = {
+                  patient: 'O meu acompanhamento e o meu bem-estar',
+                  caregiver: 'Apoiar, acompanhar e ser apoiado',
+                  professional: 'Gerir e coordenar cuidados'
+                };
 
-                    <button className="text-button" onClick={() => {
-                      setRole(key);
-                      setForm(previous => ({ ...previous, role: key }));
-                      go('login');
-                    }}>
-                      Entrar nesta área <ArrowRight size={16}/>
+                return (
+                  <article className="role-card landing-role-card" key={key}>
+                    <div className="role-icon">
+                      <Icon size={34} />
+                    </div>
+
+                    <h3>Sou {item.label.toLowerCase()}</h3>
+
+                    <p>{descriptions[key] || item.intro}</p>
+
+                    <button
+                      className="button role-entry"
+                      onClick={() => {
+                        setRole(key);
+                        setForm(previous => ({
+                          ...previous,
+                          role: key
+                        }));
+                        go('login');
+                      }}
+                    >
+                      Entrar <ArrowRight size={18} />
                     </button>
                   </article>
                 );
@@ -1045,13 +1049,37 @@ const patientsWithoutRecords = patients.filter(
             <div className="section-heading">
               <span className="eyebrow">Como funciona</span>
               <h2>Da partilha à ação.</h2>
-              <p>Uma ligação entre quem recebe, quem cuida e quem acompanha.</p>
+              <p>
+                Uma ligação entre quem recebe, quem cuida e quem acompanha.
+              </p>
             </div>
 
             <div className="steps">
-              <div><span>01</span><h3>Partilhar</h3><p>Doentes e cuidadores registam o seu estado, preocupações e necessidades.</p></div>
-              <div><span>02</span><h3>Acompanhar</h3><p>A informação permite acompanhar a evolução ao longo do tempo.</p></div>
-              <div><span>03</span><h3>Agir em conjunto</h3><p>A equipa pode identificar prioridades e coordenar respostas de apoio.</p></div>
+              <div>
+                <span>01</span>
+                <h3>Partilhar</h3>
+                <p>
+                  Doentes e cuidadores registam o seu estado,
+                  preocupações e necessidades.
+                </p>
+              </div>
+
+              <div>
+                <span>02</span>
+                <h3>Acompanhar</h3>
+                <p>
+                  A informação permite acompanhar a evolução ao longo do tempo.
+                </p>
+              </div>
+
+              <div>
+                <span>03</span>
+                <h3>Agir em conjunto</h3>
+                <p>
+                  A equipa pode identificar prioridades e coordenar
+                  respostas de apoio.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -1064,10 +1092,16 @@ const patientsWithoutRecords = patients.filter(
                 promovendo comunicação e continuidade dos cuidados.
               </p>
             </div>
-            <div className="about-symbol"><Heart size={50}/><span>360°</span></div>
+
+            <div className="about-symbol">
+              <Heart size={50} />
+              <span>360°</span>
+            </div>
           </section>
+
         </main>
       )}
+
 
       {(page === 'login' || page === 'register' || page === 'reset-password' || page === 'forgot-password') && (
         <main className="auth-wrap">

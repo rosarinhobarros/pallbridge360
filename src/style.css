@@ -338,3 +338,133 @@
 .landing-illustrations .character:hover {
   transform: translateY(-5px);
 }
+
+/* PallBridge 360 — área colaborativa */
+
+.collaborative-care {
+  margin-top: 20px;
+}
+
+.collaborative-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.collaborative-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.collaborative-person,
+.collaborative-message,
+.collaborative-plan,
+.collaborative-event,
+.collaborative-task {
+  padding: 15px;
+  border: 1px solid #eaddec;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.collaborative-person {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.collaborative-avatar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #85428f;
+  background: #f3e7f5;
+}
+
+.collaborative-person p,
+.collaborative-message p,
+.collaborative-event p,
+.collaborative-plan p,
+.collaborative-task p {
+  margin: 5px 0;
+}
+
+.collaborative-form {
+  display: grid;
+  gap: 13px;
+  padding: 17px;
+  margin: 16px 0;
+  border-radius: 13px;
+  background: #faf6fb;
+}
+
+.collaborative-form label,
+.plan-select {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.collaborative-event {
+  display: flex;
+  gap: 12px;
+}
+
+.event-dot {
+  width: 11px;
+  height: 11px;
+  margin-top: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #a56bb0;
+}
+
+.collaborative-plan {
+  display: grid;
+  gap: 14px;
+  margin-top: 15px;
+}
+
+.plan-status {
+  display: inline-block;
+  margin-left: 9px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #f2e7f4;
+  color: #784184;
+  font-size: 12px;
+}
+
+.collaborative-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #faf8fb;
+}
+
+.collaborative-task select {
+  max-width: 150px;
+}
+
+@media (max-width: 650px) {
+  .collaborative-tabs button {
+    flex: 1 1 42%;
+  }
+
+  .collaborative-task {
+    align-items: stretch;
+  }
+
+  .collaborative-task select {
+    max-width: none;
+    width: 100%;
+  }
+}
+

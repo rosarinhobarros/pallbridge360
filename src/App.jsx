@@ -1913,6 +1913,12 @@ const patientsWithoutRecords = patients.filter(
                           </div>
                         </div>
 
+                        <CollaborativeCare
+  patient={selectedPatient}
+  profile={profile}
+  session={session}
+/>
+
                         <div className="content-card">
                           <h3><TrendingUp size={19}/> Evolução dos registos</h3>
                           <EvolutionChart records={patientEntries}/>

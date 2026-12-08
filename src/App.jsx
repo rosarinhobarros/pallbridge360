@@ -919,33 +919,42 @@ const patientsWithoutRecords = patients.filter(
           {mobileMenu ? <X/> : <Menu/>}
         </button>
 
+        
         <nav className={mobileMenu ? 'nav open' : 'nav'}>
+          <a href="#about" onClick={e => {
+            e.preventDefault();
+            go('home');
+            setMobileMenu(false);
+            setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 50);
+          }}>
+            Sobre a plataforma
+          </a>
+
           <a href="#how" onClick={e => {
             e.preventDefault();
             go('home');
+            setMobileMenu(false);
             setTimeout(() => document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' }), 50);
           }}>
             Como funciona
           </a>
 
-          <a href="#about" onClick={e => {
+          <a href="#contacts" onClick={e => {
             e.preventDefault();
             go('home');
-            setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 50);
+            setMobileMenu(false);
+            setTimeout(() => document.getElementById('contacts')?.scrollIntoView({ behavior: 'smooth' }), 50);
           }}>
-            Sobre
+            Contactos
           </a>
 
-          {session ? (
+          {session && (
             <button className="button small" onClick={() => go('dashboard')}>
               A minha área
             </button>
-          ) : (
-            <button className="button small" onClick={() => go('login')}>
-              Entrar
-            </button>
           )}
         </nav>
+
       </header>
 
       {!configured && (

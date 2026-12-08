@@ -2134,7 +2134,7 @@ const patientsWithoutRecords = patients.filter(
         </main>
       )}
 
-      <footer className="footer">
+      <footer className="footer" id="contacts">
         <div className="brand">
           <span className="brand-mark"><Heart size={18}/></span>
           <span>PallBridge <b>360</b></span>

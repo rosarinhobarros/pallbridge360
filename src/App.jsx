@@ -1,6 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase, supabaseConfigured } from './supabase';
+import CollaborativeCare from './CollaborativeCare';
 import {
   Heart, Users, Stethoscope, ArrowRight, ShieldCheck,
   Activity, ClipboardList, LogOut, Menu, X, Sparkles,

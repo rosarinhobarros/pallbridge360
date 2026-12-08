@@ -1718,67 +1718,155 @@ const patientsWithoutRecords = patients.filter(
   )}
 </div>
 
-                    <div className="content-card">
-                      <div style={{
-                        display: 'flex',
-                        gap: 10,
-                        flexWrap: 'wrap',
-                        marginBottom: 18
-                      }}>
-                        <button
-                          className={dashboardTab === 'overview' ? 'button' : 'button secondary'}
-                          onClick={() => setDashboardTab('overview')}
-                        >
-                          <Users size={16}/> Doentes
-                        </button>
-                        <button
-                          className={dashboardTab === 'notes' ? 'button' : 'button secondary'}
-                          onClick={() => setDashboardTab('notes')}
-                        >
-                          <FileText size={16}/> Notas
-                        </button>
-                        <button
-                          className={dashboardTab === 'resources' ? 'button' : 'button secondary'}
-                          onClick={() => setDashboardTab('resources')}
-                        >
-                          <BookOpen size={16}/> Recursos
-                        </button>
-                      </div>
+                    
+<div className="content-card">
+  <div style={{
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+    flexWrap: 'wrap'
+  }}>
+    <h3><ClipboardList size={19}/> Histórico de registos</h3>
+    <button
+      type="button"
+      className="button secondary"
+      onClick={() => openPatient(selectedPatient)}
+      disabled={loadingRecords}
+    >
+      <RefreshCw size={15}/> Atualizar histórico
+    </button>
+  </div>
 
-                      {dashboardTab === 'overview' && (
-                        <>
-                          <h3><Link2 size={19}/> Associar novo doente</h3>
-                          <p>Introduza o código de associação de 8 caracteres fornecido pelo doente. Vários profissionais podem acompanhar o mesmo doente.</p>
+  <p className="muted">
+    Consulte cada avaliação quando precisar. Os registos aparecem fechados para facilitar a leitura.
+  </p>
 
-                          <form onSubmit={joinPatient}>
-                            <label>Código de associação
-                              <input
-                                type="text"
-                                maxLength="8"
-                                minLength="8"
-                                value={joinCode}
-                                onChange={e => setJoinCode(e.target.value.toUpperCase())}
-                                placeholder="Ex.: ABCD1234"
-                                required
-                              />
-                            </label>
-                            <button className="button" disabled={associationBusy}>
-                              {associationBusy ? 'A associar…' : 'Associar doente'}
-                            </button>
-                          </form>
-                        </>
-                      )}
-                    </div>
+  {loadingRecords ? (
+    <p className="muted">A carregar o histórico...</p>
+  ) : patientEntries.length ? (
+    <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
+      {patientEntries.map(item => {
+        const answers = item.answers || {};
+        const alreadyViewed = Boolean(viewedEntries[item.id]);
+        const isPatientRecord = item.user_id === selectedPatient.id;
 
-                    {dashboardTab === 'overview' && !selectedPatient && (
-                      <div className="content-card">
-                        <div style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 12,
-                          flexWrap: 'wrap'
-                        }}>
+        const labels = {
+          pain: 'Dor',
+          fatigue: 'Cansaço',
+          breathlessness: 'Falta de ar',
+          nausea: 'Náuseas',
+          sleep: 'Dificuldade em dormir',
+          appetite: 'Falta de apetite',
+          mood: 'Estado emocional',
+          emotionalSupport: 'Apoio emocional',
+          socialSupport: 'Apoio social',
+          notes: 'Observações',
+          wellbeing: 'Bem-estar',
+          difficulties: 'Dificuldades',
+          needs: 'Necessidades'
+        };
+
+        return (
+          <details
+            key={item.id}
+            style={{
+              border: '1px solid #eadde5',
+              borderRadius: 12,
+              background: '#fff',
+              overflow: 'hidden'
+            }}
+          >
+            <summary style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+              padding: 15,
+              cursor: 'pointer',
+              listStylePosition: 'inside'
+            }}>
+              <span style={{ display: 'grid', gap: 5 }}>
+                <strong>
+                  {isPatientRecord ? 'Avaliação de bem-estar' : 'Registo do cuidador'}
+                </strong>
+                <small className="muted">
+                  {new Date(item.created_at).toLocaleDateString('pt-PT', {
+                    day: 'numeric',
+                    month: 'long'
+                  })} às {new Date(item.created_at).toLocaleTimeString('pt-PT', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </small>
+              </span>
+
+              <span style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: alreadyViewed ? '#15803d' : '#a16207',
+                background: alreadyViewed ? '#dcfce7' : '#fef3c7',
+                borderRadius: 20,
+                padding: '6px 10px'
+              }}>
+                {alreadyViewed ? 'Visualizado' : 'Por visualizar'}
+              </span>
+            </summary>
+
+            <div style={{
+              padding: 16,
+              borderTop: '1px solid #f1e7ed',
+              background: '#fdfbfc',
+              display: 'grid',
+              gap: 12
+            }}>
+              {Object.entries(answers).map(([key, value]) => (
+                <div key={key}>
+                  <strong style={{ fontSize: 13, color: '#76536a' }}>
+                    {labels[key] || key}
+                  </strong>
+                  <p style={{
+                    margin: '4px 0 0',
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                    fontSize: 14
+                  }}>
+                    {formatAnswer(value)}
+                  </p>
+                </div>
+              ))}
+
+              {alreadyViewed && (
+                <p style={{ color: '#15803d', fontSize: 12, margin: 0 }}>
+                  Visualizado em {formatDate(viewedEntries[item.id])}
+                </p>
+              )}
+
+              {!alreadyViewed && (
+                <button
+                  type="button"
+                  className="button"
+                  style={{ justifySelf: 'start', marginTop: 4 }}
+                  disabled={viewingBusy === item.id}
+                  onClick={() => markAsViewed(item.id)}
+                >
+                  <Eye size={16}/>
+                  {viewingBusy === item.id ? 'A guardar...' : 'Marcar como visualizado'}
+                </button>
+              )}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  ) : (
+    <p className="muted" style={{ marginTop: 16 }}>
+      Este doente ainda não tem registos submetidos.
+    </p>
+  )}
+</div>
+
                           <h3><Users size={19}/> Os meus doentes ({patients.length})</h3>
                           <button
                             type="button"

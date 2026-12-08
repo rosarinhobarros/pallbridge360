@@ -316,3 +316,25 @@
     font-size: 10px;
   }
 }
+
+/* Ilustrações vetoriais dos três perfis */
+
+.landing-illustrations {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+}
+
+.landing-illustrations .character {
+  display: block;
+  width: 29%;
+  max-width: 120px;
+  height: auto;
+  filter: none;
+  transition: transform 0.25s ease;
+}
+
+.landing-illustrations .character:hover {
+  transform: translateY(-5px);
+}

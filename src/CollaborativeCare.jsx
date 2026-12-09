@@ -617,7 +617,7 @@ export default function CollaborativeCare({ patient, profile, session }) {
             </article>
           ))}
 
-          {plans.length > 0 && selectedPlan && (
+                    {canManageCare && plans.length > 0 && selectedPlan && (
             <form onSubmit={submitItem} className="collaborative-form">
               <h4>Nova intervenção</h4>
               <label>Intervenção / objetivo

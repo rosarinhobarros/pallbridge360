@@ -1539,6 +1539,13 @@ const patientsWithoutRecords = patients.filter(
                         </>
                       )}
                     </div>
+                                        {caregiverPatient && (
+                      <CollaborativeCare
+                        patient={caregiverPatient}
+                        profile={profile}
+                        session={session}
+                      />
+                    )}
 
                     <div className="content-card">
                       <h3><Heart size={19}/> Como se tem sentido?</h3>

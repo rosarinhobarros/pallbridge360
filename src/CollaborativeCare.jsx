@@ -540,27 +540,29 @@ export default function CollaborativeCare({ patient, profile, session }) {
         <div>
           <h4>Planos de cuidados</h4>
 
-          <form onSubmit={submitPlan} className="collaborative-form">
-            <label>Nome do plano
-              <input
-                value={planTitle}
-                onChange={e => setPlanTitle(e.target.value)}
-                required
-                placeholder="Ex.: Plano de conforto e bem-estar"
-              />
-            </label>
-            <label>Descrição e objetivos gerais
-              <textarea
-                rows="3"
-                value={planDescription}
-                onChange={e => setPlanDescription(e.target.value)}
-                placeholder="Descreve os objetivos do plano..."
-              />
-            </label>
-            <button className="button" disabled={saving}>
-              <Plus size={16}/> Criar plano
-            </button>
-          </form>
+                    {canManageCare && (
+            <form onSubmit={submitPlan} className="collaborative-form">
+              <label>Nome do plano
+                <input
+                  value={planTitle}
+                  onChange={e => setPlanTitle(e.target.value)}
+                  required
+                  placeholder="Ex.: Plano de conforto e bem-estar"
+                />
+              </label>
+              <label>Descrição e objetivos gerais
+                <textarea
+                  rows="3"
+                  value={planDescription}
+                  onChange={e => setPlanDescription(e.target.value)}
+                  placeholder="Descreve os objetivos do plano..."
+                />
+              </label>
+              <button className="button" disabled={saving}>
+                <Plus size={16}/> Criar plano
+              </button>
+            </form>
+          )}
 
           {plans.map(plan => (
             <article className="collaborative-plan" key={plan.id}>
@@ -571,16 +573,18 @@ export default function CollaborativeCare({ patient, profile, session }) {
                 <small className="muted">Criado em {dateLabel(plan.created_at)}</small>
               </div>
 
-              <label className="plan-select">
-                Adicionar intervenção a este plano
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => setSelectedPlan(plan.id)}
-                >
-                  {selectedPlan === plan.id ? 'Plano selecionado' : 'Selecionar plano'}
-                </button>
-              </label>
+                            {canManageCare && (
+                <label className="plan-select">
+                  Adicionar intervenção a este plano
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => setSelectedPlan(plan.id)}
+                  >
+                    {selectedPlan === plan.id ? 'Plano selecionado' : 'Selecionar plano'}
+                  </button>
+                </label>
+              )}
 
               {items.filter(item => item.care_plan_id === plan.id).map(item => (
                 <div className="collaborative-task" key={item.id}>
@@ -592,14 +596,22 @@ export default function CollaborativeCare({ patient, profile, session }) {
                       {item.due_date ? ` · Prazo: ${new Date(item.due_date).toLocaleDateString('pt-PT')}` : ''}
                     </small>
                   </div>
-                  <select
-                    value={item.status}
-                    onChange={e => updateItemStatus(item, e.target.value)}
-                  >
-                    <option value="por_iniciar">Por iniciar</option>
-                    <option value="em_curso">Em curso</option>
-                    <option value="concluido">Concluído</option>
-                  </select>
+                                    {canManageCare ? (
+                    <select
+                      value={item.status}
+                      onChange={e => updateItemStatus(item, e.target.value)}
+                    >
+                      <option value="por_iniciar">Por iniciar</option>
+                      <option value="em_curso">Em curso</option>
+                      <option value="concluido">Concluído</option>
+                    </select>
+                  ) : (
+                    <span className="plan-status">
+                      {item.status === 'por_iniciar' ? 'Por iniciar' :
+                       item.status === 'em_curso' ? 'Em curso' :
+                       item.status === 'concluido' ? 'Concluído' : item.status}
+                    </span>
+                  )}
                 </div>
               ))}
             </article>

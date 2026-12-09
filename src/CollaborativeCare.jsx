@@ -17,6 +17,7 @@ function dateLabel(value) {
 
 export default function CollaborativeCare({ patient, profile, session }) {
   const isProfessional = profile?.role === 'professional';
+    const canManageCare = isProfessional;
 
   const [tab, setTab] = useState('team');
   const [team, setTeam] = useState([]);
@@ -398,27 +399,29 @@ export default function CollaborativeCare({ patient, profile, session }) {
         <div>
           <h4>Histórico partilhado</h4>
 
-          <form onSubmit={submitTimeline} className="collaborative-form">
-            <label>Título da atualização
-              <input
-                value={timelineTitle}
-                onChange={e => setTimelineTitle(e.target.value)}
-                required
-                placeholder="Ex.: Reunião da equipa"
-              />
-            </label>
-            <label>Descrição
-              <textarea
-                rows="3"
-                value={timelineDescription}
-                onChange={e => setTimelineDescription(e.target.value)}
-                placeholder="Descreve a atualização..."
-              />
-            </label>
-            <button className="button" disabled={saving}>
-              <Plus size={16}/> Publicar atualização
-            </button>
-          </form>
+                    {canManageCare && (
+            <form onSubmit={submitTimeline} className="collaborative-form">
+              <label>Título da atualização
+                <input
+                  value={timelineTitle}
+                  onChange={e => setTimelineTitle(e.target.value)}
+                  required
+                  placeholder="Ex.: Reunião da equipa"
+                />
+              </label>
+              <label>Descrição
+                <textarea
+                  rows="3"
+                  value={timelineDescription}
+                  onChange={e => setTimelineDescription(e.target.value)}
+                  placeholder="Descreve a atualização..."
+                />
+              </label>
+              <button className="button" disabled={saving}>
+                <Plus size={16}/> Publicar atualização
+              </button>
+            </form>
+          )}
 
           <div className="collaborative-list">
             {timeline.length ? timeline.map(event => (

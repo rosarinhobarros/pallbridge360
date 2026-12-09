@@ -1627,342 +1627,209 @@ const patientsWithoutRecords = patients.filter(
                   </>
                 )}
 
+   
                 {profile.role === 'professional' && (
                   <>
-                    <div className="notice">
-                      <Stethoscope size={18}/>
-                      Área de acompanhamento profissional e coordenação multidisciplinar.
-                    </div>
-                    <div className="content-card" style={{ marginBottom: 24 }}>
-  <h3>
-    <AlertCircle size={20} />
-    Centro de alertas
-  </h3>
-
-  <p>
-    Visão geral dos indicadores de acompanhamento dos teus doentes.
-  </p>
-
-  <div style={{
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-    gap: 12,
-    margin: '20px 0'
-  }}>
-    <div style={{ background: '#fee2e2', padding: 16, borderRadius: 12 }}>
-      <div style={{ color: '#b91c1c', fontSize: 13 }}>Prioridade de revisão</div>
-      <strong style={{ fontSize: 30, color: '#b91c1c' }}>
-        {priorityPatients.length}
-      </strong>
-    </div>
-
-    <div style={{ background: '#fef3c7', padding: 16, borderRadius: 12 }}>
-      <div style={{ color: '#a16207', fontSize: 13 }}>Atenção</div>
-      <strong style={{ fontSize: 30, color: '#a16207' }}>
-        {attentionPatients.length}
-      </strong>
-    </div>
-
-    <div style={{ background: '#f1f5f9', padding: 16, borderRadius: 12 }}>
-      <div style={{ color: '#475569', fontSize: 13 }}>Sem registos</div>
-      <strong style={{ fontSize: 30, color: '#475569' }}>
-        {patientsWithoutRecords.length}
-      </strong>
-    </div>
-  </div>
-
-  <h4>Doentes que necessitam de acompanhamento</h4>
-
-  {priorityPatients.length === 0 && attentionPatients.length === 0 ? (
-    <p>Não existem alertas baseados nos indicadores atuais.</p>
-  ) : (
-    [...priorityPatients, ...attentionPatients].map(patient => {
-      const level = getConcernLevel(patient.concernScore);
-
-      return (
-        <div
-          key={patient.id}
-          onClick={() => openPatient(patient)}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-            padding: 14,
-            marginTop: 10,
-            borderRadius: 12,
-            background: level.background,
-            cursor: 'pointer'
-          }}
-        >
-          <div>
-            <strong>{patient.full_name}</strong>
-            <div style={{ fontSize: 13, marginTop: 4 }}>
-              {level.label}
-            </div>
-          </div>
-
-          <strong style={{ color: level.color }}>
-            {patient.concernScore}/100 →
-          </strong>
-        </div>
-      );
-    })
-  )}
-
-  {patientsWithoutRecords.length > 0 && (
-    <p style={{ fontSize: 13, color: '#64748b', marginTop: 16 }}>
-      Existem {patientsWithoutRecords.length} doentes sem registos próprios
-      suficientes para apresentar indicadores.
-    </p>
-  )}
-</div>
-
-                    
-<div className="content-card">
-  <div style={{
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-    flexWrap: 'wrap'
-  }}>
-    <h3><ClipboardList size={19}/> Histórico de registos</h3>
-    <button
-      type="button"
-      className="button secondary"
-      onClick={() => openPatient(selectedPatient)}
-      disabled={loadingRecords}
-    >
-      <RefreshCw size={15}/> Atualizar histórico
-    </button>
-  </div>
-
-  <p className="muted">
-    Consulte cada avaliação quando precisar. Os registos aparecem fechados para facilitar a leitura.
-  </p>
-
-  {loadingRecords ? (
-    <p className="muted">A carregar o histórico...</p>
-  ) : patientEntries.length ? (
-    <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
-      {patientEntries.map(item => {
-        const answers = item.answers || {};
-        const alreadyViewed = Boolean(viewedEntries[item.id]);
-        const isPatientRecord = item.user_id === selectedPatient.id;
-
-        const labels = {
-          pain: 'Dor',
-          fatigue: 'Cansaço',
-          breathlessness: 'Falta de ar',
-          nausea: 'Náuseas',
-          sleep: 'Dificuldade em dormir',
-          appetite: 'Falta de apetite',
-          mood: 'Estado emocional',
-          emotionalSupport: 'Apoio emocional',
-          socialSupport: 'Apoio social',
-          notes: 'Observações',
-          wellbeing: 'Bem-estar',
-          difficulties: 'Dificuldades',
-          needs: 'Necessidades'
-        };
-
-        return (
-          <details
-            key={item.id}
-            style={{
-              border: '1px solid #eadde5',
-              borderRadius: 12,
-              background: '#fff',
-              overflow: 'hidden'
-            }}
-          >
-            <summary style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 12,
-              flexWrap: 'wrap',
-              padding: 15,
-              cursor: 'pointer',
-              listStylePosition: 'inside'
-            }}>
-              <span style={{ display: 'grid', gap: 5 }}>
-                <strong>
-                  {isPatientRecord ? 'Avaliação de bem-estar' : 'Registo do cuidador'}
-                </strong>
-                <small className="muted">
-                  {new Date(item.created_at).toLocaleDateString('pt-PT', {
-                    day: 'numeric',
-                    month: 'long'
-                  })} às {new Date(item.created_at).toLocaleTimeString('pt-PT', {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </small>
-              </span>
-
-              <span style={{
-                fontSize: 12,
-                fontWeight: 600,
-                color: alreadyViewed ? '#15803d' : '#a16207',
-                background: alreadyViewed ? '#dcfce7' : '#fef3c7',
-                borderRadius: 20,
-                padding: '6px 10px'
-              }}>
-                {alreadyViewed ? 'Visualizado' : 'Por visualizar'}
-              </span>
-            </summary>
-
-            <div style={{
-              padding: 16,
-              borderTop: '1px solid #f1e7ed',
-              background: '#fdfbfc',
-              display: 'grid',
-              gap: 12
-            }}>
-              {Object.entries(answers).map(([key, value]) => (
-                <div key={key}>
-                  <strong style={{ fontSize: 13, color: '#76536a' }}>
-                    {labels[key] || key}
-                  </strong>
-                  <p style={{
-                    margin: '4px 0 0',
-                    whiteSpace: 'pre-wrap',
-                    overflowWrap: 'anywhere',
-                    fontSize: 14
-                  }}>
-                    {formatAnswer(value)}
-                  </p>
-                </div>
-              ))}
-
-              {alreadyViewed && (
-                <p style={{ color: '#15803d', fontSize: 12, margin: 0 }}>
-                  Visualizado em {formatDate(viewedEntries[item.id])}
-                </p>
-              )}
-
-              {!alreadyViewed && (
-                <button
-                  type="button"
-                  className="button"
-                  style={{ justifySelf: 'start', marginTop: 4 }}
-                  disabled={viewingBusy === item.id}
-                  onClick={() => markAsViewed(item.id)}
-                >
-                  <Eye size={16}/>
-                  {viewingBusy === item.id ? 'A guardar...' : 'Marcar como visualizado'}
-                </button>
-              )}
-            </div>
-          </details>
-        );
-      })}
-    </div>
-  ) : (
-    <p className="muted" style={{ marginTop: 16 }}>
-      Este doente ainda não tem registos submetidos.
-    </p>
-  )}
-</div>
-
-                          <h3><Users size={19}/> Os meus doentes ({patients.length})</h3>
-                          <button
-                            type="button"
-                            className="button secondary"
-                            onClick={loadPatients}
-                            disabled={loadingPatients}
-                          >
-                            <RefreshCw size={15}/> Atualizar
-                          </button>
+                    {dashboardTab === 'overview' && !selectedPatient && (
+                      <>
+                        <div className="notice">
+                          <Stethoscope size={18}/>
+                          Área de acompanhamento profissional e coordenação multidisciplinar.
                         </div>
 
-                        <p className="muted">
-                          A lista dá prioridade aos doentes com valores mais elevados no último registo disponível.
-                          O indicador é meramente demonstrativo e não constitui triagem clínica.
-                        </p>
+                        {/* CENTRO DE ALERTAS */}
+                        <div className="content-card" style={{ marginBottom: 24 }}>
+                          <h3><AlertCircle size={20}/> Centro de alertas</h3>
+                          <p>Visão geral dos indicadores de acompanhamento dos teus doentes.</p>
 
-                        <label style={{ display: 'block', marginTop: 16 }}>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <Search size={17}/> Pesquisar doente
-                          </span>
-                          <input
-                            type="search"
-                            value={patientSearch}
-                            onChange={e => setPatientSearch(e.target.value)}
-                            placeholder="Escreva o nome do doente..."
-                          />
-                        </label>
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                            gap: 12,
+                            margin: '20px 0'
+                          }}>
+                            <div style={{ background: '#fee2e2', padding: 16, borderRadius: 12 }}>
+                              <div style={{ color: '#b91c1c', fontSize: 13 }}>Prioridade de revisão</div>
+                              <strong style={{ fontSize: 30, color: '#b91c1c' }}>
+                                {priorityPatients.length}
+                              </strong>
+                            </div>
 
-                        {loadingPatients ? (
-                          <p className="muted">A carregar doentes...</p>
-                        ) : filteredPatients.length ? (
-                          <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
-                            {filteredPatients.map(patient => (
-                              <button
-                                type="button"
-                                key={patient.id}
-                                onClick={() => openPatient(patient)}
-                                style={{
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  gap: 12,
-                                  textAlign: 'left',
-                                  padding: 16,
-                                  border: '1px solid #e5e7eb',
-                                  borderRadius: 12,
-                                  background: '#fff',
-                                  color: 'inherit',
-                                  cursor: 'pointer',
-                                  width: '100%'
-                                }}
-                              >
-                                <span style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: 12,
-                                  minWidth: 0
-                                }}>
+                            <div style={{ background: '#fef3c7', padding: 16, borderRadius: 12 }}>
+                              <div style={{ color: '#a16207', fontSize: 13 }}>Atenção</div>
+                              <strong style={{ fontSize: 30, color: '#a16207' }}>
+                                {attentionPatients.length}
+                              </strong>
+                            </div>
+
+                            <div style={{ background: '#f1f5f9', padding: 16, borderRadius: 12 }}>
+                              <div style={{ color: '#475569', fontSize: 13 }}>Sem registos</div>
+                              <strong style={{ fontSize: 30, color: '#475569' }}>
+                                {patientsWithoutRecords.length}
+                              </strong>
+                            </div>
+                          </div>
+
+                          <h4>Doentes que necessitam de acompanhamento</h4>
+
+                          {priorityPatients.length === 0 && attentionPatients.length === 0 ? (
+                            <p>Não existem alertas baseados nos indicadores atuais.</p>
+                          ) : (
+                            [...priorityPatients, ...attentionPatients].map(patient => {
+                              const level = getConcernLevel(patient.concernScore);
+
+                              return (
+                                <button
+                                  type="button"
+                                  key={patient.id}
+                                  onClick={() => openPatient(patient)}
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    gap: 12,
+                                    padding: 14,
+                                    marginTop: 10,
+                                    border: 0,
+                                    borderRadius: 12,
+                                    background: level.background,
+                                    cursor: 'pointer',
+                                    width: '100%',
+                                    textAlign: 'left',
+                                    color: 'inherit'
+                                  }}
+                                >
+                                  <span>
+                                    <strong>{patient.full_name}</strong>
+                                    <span style={{ display: 'block', fontSize: 13, marginTop: 4 }}>
+                                      {level.label}
+                                    </span>
+                                  </span>
+
+                                  <strong style={{ color: level.color }}>
+                                    {patient.concernScore}/100 →
+                                  </strong>
+                                </button>
+                              );
+                            })
+                          )}
+
+                          {patientsWithoutRecords.length > 0 && (
+                            <p style={{ fontSize: 13, color: '#64748b', marginTop: 16 }}>
+                              Existem {patientsWithoutRecords.length} doentes sem registos próprios
+                              suficientes para apresentar indicadores.
+                            </p>
+                          )}
+                        </div>
+
+                        {/* LISTA DE DOENTES */}
+                        <div className="content-card">
+                          <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 12,
+                            flexWrap: 'wrap'
+                          }}>
+                            <h3><Users size={19}/> Os meus doentes ({patients.length})</h3>
+
+                            <button
+                              type="button"
+                              className="button secondary"
+                              onClick={loadPatients}
+                              disabled={loadingPatients}
+                            >
+                              <RefreshCw size={15}/> Atualizar
+                            </button>
+                          </div>
+
+                          <p className="muted">
+                            A lista dá prioridade aos doentes com valores mais elevados no último registo disponível.
+                            O indicador é meramente demonstrativo e não constitui triagem clínica.
+                          </p>
+
+                          <label style={{ display: 'block', marginTop: 16 }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <Search size={17}/> Pesquisar doente
+                            </span>
+                            <input
+                              type="search"
+                              value={patientSearch}
+                              onChange={e => setPatientSearch(e.target.value)}
+                              placeholder="Escreva o nome do doente..."
+                            />
+                          </label>
+
+                          {loadingPatients ? (
+                            <p className="muted">A carregar doentes...</p>
+                          ) : filteredPatients.length ? (
+                            <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
+                              {filteredPatients.map(patient => (
+                                <button
+                                  type="button"
+                                  key={patient.id}
+                                  onClick={() => openPatient(patient)}
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    gap: 12,
+                                    textAlign: 'left',
+                                    padding: 16,
+                                    border: '1px solid #e5e7eb',
+                                    borderRadius: 12,
+                                    background: '#fff',
+                                    color: 'inherit',
+                                    cursor: 'pointer',
+                                    width: '100%'
+                                  }}
+                                >
                                   <span style={{
-                                    width: 42,
-                                    height: 42,
-                                    borderRadius: '50%',
-                                    background: '#f3e8ee',
                                     display: 'flex',
                                     alignItems: 'center',
-                                    justifyContent: 'center',
-                                    flexShrink: 0
+                                    gap: 12,
+                                    minWidth: 0
                                   }}>
-                                    <UserRound size={20}/>
+                                    <span style={{
+                                      width: 42,
+                                      height: 42,
+                                      borderRadius: '50%',
+                                      background: '#f3e8ee',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      flexShrink: 0
+                                    }}>
+                                      <UserRound size={20}/>
+                                    </span>
+
+                                    <span style={{ display: 'grid', gap: 4, minWidth: 0 }}>
+                                      <strong>{patient.full_name || 'Doente sem nome'}</strong>
+                                      <small style={{ color: '#6b7280' }}>
+                                        Último registo: {patient.lastRecord ? formatDate(patient.lastRecord) : 'Sem registos'}
+                                      </small>
+                                      <small style={{ color: '#6b7280' }}>
+                                        Indicador demonstrativo: {patient.concernScore}/100
+                                      </small>
+                                    </span>
                                   </span>
 
-                                  <span style={{ display: 'grid', gap: 4, minWidth: 0 }}>
-                                    <strong>{patient.full_name || 'Doente sem nome'}</strong>
-                                    <small style={{ color: '#6b7280' }}>
-                                      Último registo: {patient.lastRecord ? formatDate(patient.lastRecord) : 'Sem registos'}
-                                    </small>
-                                    <small style={{ color: '#6b7280' }}>
-                                      Indicador demonstrativo: {patient.concernScore}/100
-                                    </small>
-                                  </span>
-                                </span>
-
-                                <ArrowRight size={19}/>
-                              </button>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="muted" style={{ marginTop: 16 }}>
-                            {patients.length
-                              ? 'Não foram encontrados doentes com esse nome.'
-                              : 'Ainda não tem doentes associados. Introduza um código acima para começar.'}
-                          </p>
-                        )}
-                      </div>
+                                  <ArrowRight size={19}/>
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="muted" style={{ marginTop: 16 }}>
+                              {patients.length
+                                ? 'Não foram encontrados doentes com esse nome.'
+                                : 'Ainda não tem doentes associados. Introduza um código acima para começar.'}
+                            </p>
+                          )}
+                        </div>
+                      </>
                     )}
 
+                    {/* PERFIL DO DOENTE SELECIONADO */}
                     {dashboardTab === 'overview' && selectedPatient && (
                       <>
                         <div className="content-card">
@@ -1983,6 +1850,7 @@ const patientsWithoutRecords = patients.filter(
                           <div style={{ marginTop: 22 }}>
                             <span className="eyebrow">Perfil do doente</span>
                             <h2 style={{ marginTop: 8 }}>{selectedPatient.full_name}</h2>
+
                             <p className="muted">
                               Código de associação: <strong>{selectedPatient.association_code || 'Não disponível'}</strong>
                             </p>
@@ -2002,16 +1870,17 @@ const patientsWithoutRecords = patients.filter(
                         </div>
 
                         <CollaborativeCare
-  patient={selectedPatient}
-  profile={profile}
-  session={session}
-/>
+                          patient={selectedPatient}
+                          profile={profile}
+                          session={session}
+                        />
 
                         <div className="content-card">
                           <h3><TrendingUp size={19}/> Evolução dos registos</h3>
                           <EvolutionChart records={patientEntries}/>
                         </div>
 
+                        {/* HISTÓRICO COMPACTO E EXPANSÍVEL */}
                         <div className="content-card">
                           <div style={{
                             display: 'flex',
@@ -2021,6 +1890,7 @@ const patientsWithoutRecords = patients.filter(
                             flexWrap: 'wrap'
                           }}>
                             <h3><ClipboardList size={19}/> Histórico de registos</h3>
+
                             <button
                               type="button"
                               className="button secondary"
@@ -2032,124 +1902,124 @@ const patientsWithoutRecords = patients.filter(
                           </div>
 
                           <p className="muted">
-                            Registos submetidos pelo doente e pelos cuidadores associados, por ordem cronológica.
+                            Abre cada registo para consultar as respostas e observações.
                           </p>
 
                           {loadingRecords ? (
                             <p className="muted">A carregar o histórico...</p>
                           ) : patientEntries.length ? (
-                            <div style={{ display: 'grid', gap: 16, marginTop: 18 }}>
+                            <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
                               {patientEntries.map(item => {
                                 const answers = item.answers || {};
                                 const alreadyViewed = Boolean(viewedEntries[item.id]);
+                                const isPatientRecord = item.user_id === selectedPatient.id;
+
+                                const labels = {
+                                  pain: 'Dor',
+                                  fatigue: 'Cansaço',
+                                  breathlessness: 'Falta de ar',
+                                  nausea: 'Náuseas',
+                                  sleep: 'Dificuldade em dormir',
+                                  appetite: 'Falta de apetite',
+                                  mood: 'Estado emocional',
+                                  emotionalSupport: 'Apoio emocional',
+                                  socialSupport: 'Apoio social',
+                                  notes: 'Observações',
+                                  wellbeing: 'Bem-estar',
+                                  difficulties: 'Dificuldades',
+                                  needs: 'Necessidades'
+                                };
 
                                 return (
-                                  <article
+                                  <details
                                     key={item.id}
                                     style={{
-                                      border: '1px solid #e5e7eb',
+                                      border: '1px solid #eadde5',
                                       borderRadius: 12,
-                                      padding: 16,
-                                      background: '#fff'
+                                      background: '#fff',
+                                      overflow: 'hidden'
                                     }}
                                   >
-                                    <div style={{
+                                    <summary style={{
                                       display: 'flex',
                                       justifyContent: 'space-between',
-                                      alignItems: 'flex-start',
+                                      alignItems: 'center',
                                       gap: 12,
-                                      flexWrap: 'wrap'
+                                      flexWrap: 'wrap',
+                                      padding: 15,
+                                      cursor: 'pointer',
+                                      listStylePosition: 'inside'
                                     }}>
-                                      <div>
+                                      <span style={{ display: 'grid', gap: 5 }}>
                                         <strong>
-                                          {item.user_id === selectedPatient.id
-                                            ? 'Avaliação de bem-estar · Doente'
-                                            : 'Registo do cuidador'}
+                                          {isPatientRecord ? 'Avaliação de bem-estar' : 'Registo do cuidador'}
                                         </strong>
-                                        <p className="muted" style={{ margin: '6px 0 0' }}>
-                                          <CalendarDays size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 5 }}/>
-                                          {formatDate(item.created_at)}
-                                        </p>
-                                      </div>
+                                        <small className="muted">
+                                          {new Date(item.created_at).toLocaleDateString('pt-PT', {
+                                            day: 'numeric',
+                                            month: 'long'
+                                          })} às {new Date(item.created_at).toLocaleTimeString('pt-PT', {
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                          })}
+                                        </small>
+                                      </span>
 
-                                      {alreadyViewed ? (
-                                        <span style={{
-                                          display: 'inline-flex',
-                                          alignItems: 'center',
-                                          gap: 5,
-                                          color: '#15803d',
-                                          fontSize: 13,
-                                          fontWeight: 600
-                                        }}>
-                                          <Check size={16}/> Visualizado
-                                        </span>
-                                      ) : (
-                                        <span style={{ fontSize: 13, color: '#a16207', fontWeight: 600 }}>
-                                          Por visualizar
-                                        </span>
-                                      )}
-                                    </div>
+                                      <span style={{
+                                        fontSize: 12,
+                                        fontWeight: 600,
+                                        color: alreadyViewed ? '#15803d' : '#a16207',
+                                        background: alreadyViewed ? '#dcfce7' : '#fef3c7',
+                                        borderRadius: 20,
+                                        padding: '6px 10px'
+                                      }}>
+                                        {alreadyViewed ? 'Visualizado' : 'Por visualizar'}
+                                      </span>
+                                    </summary>
 
                                     <div style={{
-                                      marginTop: 16,
-                                      padding: 14,
-                                      borderRadius: 8,
-                                      background: '#f9fafb',
+                                      padding: 16,
+                                      borderTop: '1px solid #f1e7ed',
+                                      background: '#fdfbfc',
                                       display: 'grid',
-                                      gap: 10
+                                      gap: 12
                                     }}>
-                                      {Object.entries(answers).map(([key, value]) => {
-                                        const labels = {
-                                          pain: 'Dor',
-                                          fatigue: 'Cansaço',
-                                          breathlessness: 'Falta de ar',
-                                          nausea: 'Náuseas',
-                                          sleep: 'Dificuldade em dormir',
-                                          appetite: 'Falta de apetite',
-                                          mood: 'Estado emocional',
-                                          emotionalSupport: 'Apoio emocional',
-                                          socialSupport: 'Apoio social',
-                                          notes: 'Observações',
-                                          wellbeing: 'Bem-estar',
-                                          difficulties: 'Dificuldades',
-                                          needs: 'Necessidades'
-                                        };
+                                      {Object.entries(answers).map(([key, value]) => (
+                                        <div key={key}>
+                                          <strong style={{ fontSize: 13, color: '#76536a' }}>
+                                            {labels[key] || key}
+                                          </strong>
+                                          <p style={{
+                                            margin: '4px 0 0',
+                                            whiteSpace: 'pre-wrap',
+                                            overflowWrap: 'anywhere',
+                                            fontSize: 14
+                                          }}>
+                                            {formatAnswer(value)}
+                                          </p>
+                                        </div>
+                                      ))}
 
-                                        return (
-                                          <div key={key}>
-                                            <strong style={{ fontSize: 13 }}>{labels[key] || key}</strong>
-                                            <p style={{
-                                              margin: '4px 0 0',
-                                              whiteSpace: 'pre-wrap',
-                                              overflowWrap: 'anywhere',
-                                              fontSize: 14
-                                            }}>
-                                              {formatAnswer(value)}
-                                            </p>
-                                          </div>
-                                        );
-                                      })}
+                                      {alreadyViewed && (
+                                        <p style={{ color: '#15803d', fontSize: 12, margin: 0 }}>
+                                          Visualizado em {formatDate(viewedEntries[item.id])}
+                                        </p>
+                                      )}
+
+                                      {!alreadyViewed && (
+                                        <button
+                                          type="button"
+                                          className="button"
+                                          style={{ justifySelf: 'start', marginTop: 4 }}
+                                          disabled={viewingBusy === item.id}
+                                          onClick={() => markAsViewed(item.id)}
+                                        >
+                                          <Eye size={16}/>
+                                          {viewingBusy === item.id ? 'A guardar...' : 'Marcar como visualizado'}
+                                        </button>
+                                      )}
                                     </div>
-
-                                    {alreadyViewed && (
-                                      <p style={{ color: '#15803d', fontSize: 12, marginTop: 12 }}>
-                                        Visualizado em {formatDate(viewedEntries[item.id])}
-                                      </p>
-                                    )}
-
-                                    {!alreadyViewed && (
-                                      <button
-                                        type="button"
-                                        className="button"
-                                        style={{ marginTop: 14 }}
-                                        disabled={viewingBusy === item.id}
-                                        onClick={() => markAsViewed(item.id)}
-                                      >
-                                        <Eye size={16}/>
-                                        {viewingBusy === item.id ? 'A guardar...' : 'Marcar como visualizado'}
-                                      </button>
-                                    )}
-                                  </article>
+                                  </details>
                                 );
                               })}
                             </div>
@@ -2162,6 +2032,7 @@ const patientsWithoutRecords = patients.filter(
                       </>
                     )}
 
+                    {/* NOTAS */}
                     {dashboardTab === 'notes' && (
                       <div className="content-card">
                         <h3><ClipboardList size={19}/> Notas de acompanhamento</h3>
@@ -2206,6 +2077,7 @@ const patientsWithoutRecords = patients.filter(
                       </div>
                     )}
 
+                    {/* RECURSOS */}
                     {dashboardTab === 'resources' && (
                       <div className="content-card">
                         <h3><BookOpen size={19}/> Recursos e informação</h3>
@@ -2242,6 +2114,7 @@ const patientsWithoutRecords = patients.filter(
                   </>
                 )}
 
+                                
                 {profile.role !== 'professional' && (
                   <div className="content-card history">
                     <h3><CalendarDays size={19}/> Os meus registos recentes</h3>

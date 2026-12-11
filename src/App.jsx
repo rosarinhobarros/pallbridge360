@@ -8,7 +8,7 @@ import {
   CalendarDays, HandHeart, Copy, Link2, Search,
   Eye, Check, ArrowLeft, RefreshCw, UserRound,
   LockKeyhole, BookOpen, TrendingUp, AlertCircle,
-  FileText, ExternalLink, Clock, PlusCircle
+FileText, ExternalLink, Clock, PlusCircle, Bell
 } from 'lucide-react';
 
 const roles = {
@@ -318,6 +318,9 @@ function App() {
   const [loadingPatients, setLoadingPatients] = useState(false);
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [viewingBusy, setViewingBusy] = useState(null);
+    const [alertRecords, setAlertRecords] = useState([]);
+  const [alertNotes, setAlertNotes] = useState('');
+  const [alertBusy, setAlertBusy] = useState(false);
 
   const [caregiverPatient, setCaregiverPatient] = useState(null);
   const [loadingCaregiverPatient, setLoadingCaregiverPatient] = useState(false);
@@ -575,6 +578,19 @@ function App() {
     }
 
     setPatientEntries(records || []);
+        const { data: alerts, error: alertsError } = await supabase
+      .from('patient_alerts')
+      .select('*')
+      .eq('patient_id', patient.id)
+      .eq('professional_id', session.user.id)
+      .order('created_at', { ascending: false });
+
+    if (alertsError) {
+      setMessage('Não foi possível carregar os alertas: ' + alertsError.message);
+      setAlertRecords([]);
+    } else {
+      setAlertRecords(alerts || []);
+    }
 
     if (records?.length) {
       const { data: views, error: viewsError } = await supabase
@@ -630,7 +646,74 @@ function App() {
 
     setMessage('Registo marcado como visualizado.');
   }
+  async function createPatientAlert(record) {
+    if (!selectedPatient || !record || record.user_id !== selectedPatient.id) {
+      return;
+    }
 
+    setAlertBusy(true);
+    setMessage('');
+
+    const { data, error } = await supabase
+      .from('patient_alerts')
+      .insert({
+        patient_id: selectedPatient.id,
+        professional_id: session.user.id,
+        check_in_id: record.id,
+        status: 'pending',
+        notes: ''
+      })
+      .select()
+      .single();
+
+    setAlertBusy(false);
+
+    if (error) {
+      if (error.code === '23505') {
+        setMessage('Já existe um alerta associado a este registo.');
+        await openPatient(selectedPatient);
+      } else {
+        setMessage('Não foi possível criar o alerta: ' + error.message);
+      }
+      return;
+    }
+
+    setAlertRecords(previous => [data, ...previous]);
+    setMessage('Alerta criado com sucesso.');
+  }
+
+  async function updatePatientAlert(alertId, newStatus) {
+    setAlertBusy(true);
+    setMessage('');
+
+    const now = new Date().toISOString();
+
+    const { data, error } = await supabase
+      .from('patient_alerts')
+      .update({
+        status: newStatus,
+        updated_at: now,
+        reviewed_at: newStatus === 'pending' ? null : now,
+        resolved_at: newStatus === 'resolved' ? now : null
+      })
+      .eq('id', alertId)
+      .eq('professional_id', session.user.id)
+      .select()
+      .single();
+
+    setAlertBusy(false);
+
+    if (error) {
+      setMessage('Não foi possível atualizar o alerta: ' + error.message);
+      return;
+    }
+
+    setAlertRecords(previous =>
+      previous.map(alert => alert.id === alertId ? data : alert)
+    );
+
+    setMessage('Estado do alerta atualizado.');
+  }
   async function signUp(e) {
     e.preventDefault();
     setBusy(true);
@@ -1881,6 +1964,91 @@ const patientsWithoutRecords = patients.filter(
                           profile={profile}
                           session={session}
                         />
+                                                <div className="content-card">
+                          <h3><Bell size={19}/> Gestão de alertas</h3>
+
+                          <p className="muted">
+                            Cria alertas de acompanhamento associados aos registos do doente
+                            e acompanha o seu estado.
+                          </p>
+
+                          <div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
+                            {patientEntries.filter(record => record.user_id === selectedPatient.id).map(record => {
+                              const existingAlert = alertRecords.find(
+                                alert => alert.check_in_id === record.id
+                              );
+
+                              return (
+                                <div
+                                  key={record.id}
+                                  style={{
+                                    padding: 14,
+                                    border: '1px solid #e5e7eb',
+                                    borderRadius: 10
+                                  }}
+                                >
+                                  <strong>
+                                    Registo de {new Date(record.created_at).toLocaleDateString('pt-PT')}
+                                  </strong>
+
+                                  {existingAlert ? (
+                                    <div style={{ marginTop: 8 }}>
+                                      <p>
+                                        Estado: <strong>
+                                          {existingAlert.status === 'pending'
+                                            ? 'Por analisar'
+                                            : existingAlert.status === 'in_progress'
+                                            ? 'Em acompanhamento'
+                                            : 'Resolvido'}
+                                        </strong>
+                                      </p>
+
+                                      <div style={{
+                                        display: 'flex',
+                                        gap: 8,
+                                        flexWrap: 'wrap'
+                                      }}>
+                                        <button
+                                          type="button"
+                                          className="button secondary"
+                                          disabled={alertBusy || existingAlert.status === 'in_progress'}
+                                          onClick={() => updatePatientAlert(existingAlert.id, 'in_progress')}
+                                        >
+                                          Em acompanhamento
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          className="button secondary"
+                                          disabled={alertBusy || existingAlert.status === 'resolved'}
+                                          onClick={() => updatePatientAlert(existingAlert.id, 'resolved')}
+                                        >
+                                          Resolver alerta
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="button secondary"
+                                      style={{ marginTop: 8 }}
+                                      disabled={alertBusy}
+                                      onClick={() => createPatientAlert(record)}
+                                    >
+                                      Criar alerta
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
+
+                            {!patientEntries.some(record => record.user_id === selectedPatient.id) && (
+                              <p className="muted">
+                                Ainda não existem registos do doente para associar a alertas.
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
                         <div className="content-card">
                           <h3><TrendingUp size={19}/> Evolução dos registos</h3>

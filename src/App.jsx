@@ -321,6 +321,7 @@ function App() {
     const [alertRecords, setAlertRecords] = useState([]);
   const [alertNotes, setAlertNotes] = useState('');
   const [alertBusy, setAlertBusy] = useState(false);
+  const [dashboardAlerts, setDashboardAlerts] = useState([]);
 
   const [caregiverPatient, setCaregiverPatient] = useState(null);
   const [loadingCaregiverPatient, setLoadingCaregiverPatient] = useState(false);
@@ -397,9 +398,11 @@ function App() {
 
     setProfile(data);
 
-    if (data.role === 'professional') {
-      await loadPatients();
-      await loadProfessionalNotes();
+   if (data.role === 'professional') {
+  await loadPatients();
+  await loadProfessionalNotes();
+  await loadDashboardAlerts();
+}
     } else if (data.role === 'caregiver') {
       await loadEntries();
       await loadCaregiverPatient();
@@ -540,6 +543,52 @@ function App() {
     setPatients(enriched);
     setLoadingPatients(false);
   }
+    async function loadDashboardAlerts() {
+    if (!session) return;
+
+    const { data: alerts, error } = await supabase
+      .from('patient_alerts')
+      .select('*')
+      .eq('professional_id', session.user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      setMessage('Não foi possível carregar os alertas: ' + error.message);
+      setDashboardAlerts([]);
+      return;
+    }
+
+    if (!alerts || alerts.length === 0) {
+      setDashboardAlerts([]);
+      return;
+    }
+
+    const patientIds = [...new Set(alerts.map(alert => alert.patient_id))];
+
+    const { data: profiles, error: profilesError } = await supabase
+      .from('profiles')
+      .select('id, full_name')
+      .in('id', patientIds);
+
+    if (profilesError) {
+      setMessage('Não foi possível carregar os nomes dos doentes: ' + profilesError.message);
+      setDashboardAlerts([]);
+      return;
+    }
+
+    const patientNames = {};
+
+    (profiles || []).forEach(patient => {
+      patientNames[patient.id] = patient.full_name;
+    });
+
+    setDashboardAlerts(
+      alerts.map(alert => ({
+        ...alert,
+        patient_name: patientNames[alert.patient_id] || 'Doente'
+      }))
+    );
+  }
 
   async function openPatient(patient) {
     setSelectedPatient(patient);
@@ -647,40 +696,75 @@ function App() {
     setMessage('Registo marcado como visualizado.');
   }
   async function createPatientAlert(record) {
-    if (!selectedPatient || !record || record.user_id !== selectedPatient.id) {
-      return;
-    }
-
-    setAlertBusy(true);
-    setMessage('');
-
-    const { data, error } = await supabase
-      .from('patient_alerts')
-      .insert({
-        patient_id: selectedPatient.id,
-        professional_id: session.user.id,
-        check_in_id: record.id,
-        status: 'pending',
-        notes: ''
-      })
-      .select()
-      .single();
-
-    setAlertBusy(false);
-
-    if (error) {
-      if (error.code === '23505') {
-        setMessage('Já existe um alerta associado a este registo.');
-        await openPatient(selectedPatient);
-      } else {
-        setMessage('Não foi possível criar o alerta: ' + error.message);
-      }
-      return;
-    }
-
-    setAlertRecords(previous => [data, ...previous]);
-    setMessage('Alerta criado com sucesso.');
+  if (!selectedPatient || !record || record.user_id !== selectedPatient.id) {
+    return;
   }
+
+  setAlertBusy(true);
+  setMessage('');
+
+  const { data, error } = await supabase
+    .from('patient_alerts')
+    .insert({
+      patient_id: selectedPatient.id,
+      professional_id: session.user.id,
+      check_in_id: record.id,
+      status: 'pending',
+      notes: ''
+    })
+    .select()
+    .single();
+
+  setAlertBusy(false);
+
+  if (error) {
+    if (error.code === '23505') {
+      setMessage('Já existe um alerta associado a este registo.');
+      await openPatient(selectedPatient);
+    } else {
+      setMessage('Não foi possível criar o alerta: ' + error.message);
+    }
+    return;
+  }
+
+  setAlertRecords(previous => [data, ...previous]);
+  await loadDashboardAlerts();
+  setMessage('Alerta criado com sucesso.');
+}
+
+async function updatePatientAlert(alertId, newStatus) {
+  setAlertBusy(true);
+  setMessage('');
+
+  const now = new Date().toISOString();
+
+  const { data, error } = await supabase
+    .from('patient_alerts')
+    .update({
+      status: newStatus,
+      updated_at: now,
+      reviewed_at: newStatus === 'pending' ? null : now,
+      resolved_at: newStatus === 'resolved' ? now : null
+    })
+    .eq('id', alertId)
+    .eq('professional_id', session.user.id)
+    .select()
+    .single();
+
+  setAlertBusy(false);
+
+  if (error) {
+    setMessage('Não foi possível atualizar o alerta: ' + error.message);
+    return;
+  }
+
+  setAlertRecords(previous =>
+    previous.map(alert => alert.id === alertId ? data : alert)
+  );
+
+  await loadDashboardAlerts();
+  setMessage('Estado do alerta atualizado.');
+}
 
   async function updatePatientAlert(alertId, newStatus) {
     setAlertBusy(true);
@@ -977,6 +1061,17 @@ const attentionPatients = patients.filter(
 
 const patientsWithoutRecords = patients.filter(
   patient => !patient.hasPatientRecords
+);
+const pendingDashboardAlerts = dashboardAlerts.filter(
+  alert => alert.status === 'pending'
+);
+
+const inProgressDashboardAlerts = dashboardAlerts.filter(
+  alert => alert.status === 'in_progress'
+);
+
+const resolvedDashboardAlerts = dashboardAlerts.filter(
+  alert => alert.status === 'resolved'
 );
   const latestScore = selectedPatient?.concernScore ?? 0;
 
@@ -1757,8 +1852,89 @@ const patientsWithoutRecords = patients.filter(
                               <strong style={{ fontSize: 30, color: '#475569' }}>
                                 {patientsWithoutRecords.length}
                               </strong>
+                              
                             </div>
                           </div>
+                          <div style={{ marginTop: 24 }}>
+  <h4>Alertas criados manualmente</h4>
+  <p className="muted">
+    Acompanha o estado dos alertas associados aos registos dos doentes.
+  </p>
+
+  {[
+    {
+      title: 'Por analisar',
+      alerts: pendingDashboardAlerts,
+      color: '#b91c1c'
+    },
+    {
+      title: 'Em acompanhamento',
+      alerts: inProgressDashboardAlerts,
+      color: '#a16207'
+    },
+    {
+      title: 'Resolvidos',
+      alerts: resolvedDashboardAlerts,
+      color: '#15803d'
+    }
+  ].map(group => (
+    <div key={group.title} style={{ marginTop: 18 }}>
+      <h4 style={{ color: group.color }}>
+        {group.title} ({group.alerts.length})
+      </h4>
+
+      {group.alerts.length === 0 ? (
+        <p className="muted">Não existem alertas neste grupo.</p>
+      ) : (
+        group.alerts.map(alert => {
+          const patient = patients.find(
+            item => item.id === alert.patient_id
+          );
+
+          return (
+            <button
+              type="button"
+              key={alert.id}
+              onClick={() => patient && openPatient(patient)}
+              disabled={!patient}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 12,
+                width: '100%',
+                padding: 14,
+                marginTop: 8,
+                border: '1px solid #e2e8f0',
+                borderRadius: 12,
+                background: '#fff',
+                cursor: patient ? 'pointer' : 'default',
+                textAlign: 'left',
+                color: 'inherit'
+              }}
+            >
+              <span>
+                <strong>{alert.patient_name}</strong>
+                <span style={{
+                  display: 'block',
+                  fontSize: 13,
+                  marginTop: 4,
+                  color: '#64748b'
+                }}>
+                  Criado em {new Date(alert.created_at).toLocaleDateString('pt-PT')}
+                </span>
+              </span>
+
+              <span style={{ color: group.color, fontWeight: 600 }}>
+                Abrir →
+              </span>
+            </button>
+          );
+        })
+      )}
+    </div>
+  ))}
+</div>
 
                           <h4>Doentes que necessitam de acompanhamento</h4>
 

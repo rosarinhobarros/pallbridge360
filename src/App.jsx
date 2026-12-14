@@ -170,97 +170,164 @@ function getConcernLevel(score, hasRecords = true) {
   };
 }
 
+
 function EvolutionChart({ records }) {
+  const symptoms = [
+    { key: 'pain', label: 'Dor', color: '#9b5878' },
+    { key: 'fatigue', label: 'Cansaço', color: '#d97706' },
+    { key: 'breathlessness', label: 'Falta de ar', color: '#2563eb' },
+    { key: 'nausea', label: 'Náuseas', color: '#16a34a' },
+    { key: 'sleep', label: 'Sono', color: '#9333ea' },
+    { key: 'appetite', label: 'Apetite', color: '#0891b2' }
+  ];
+
   const points = useMemo(() => {
     return [...records]
       .filter(item => item.kind === 'patient')
-      .reverse()
-      .slice(-10)
-      .map((item, index) => {
-        const a = item.answers || {};
-        const values = [
-          Number(a.pain || 0),
-          Number(a.fatigue || 0),
-          Number(a.breathlessness || 0),
-          Number(a.nausea || 0)
-        ];
-
-        const average = values.reduce((sum, value) => sum + value, 0) / 4;
-
-        return {
-          x: 35 + index * (330 / Math.max(1, Math.min(9, records.length - 1))),
-          y: 175 - average * 14,
-          value: Math.round(average * 10),
-          date: new Date(item.created_at).toLocaleDateString('pt-PT', {
-            day: '2-digit',
-            month: '2-digit'
-          })
-        };
-      });
+      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+      .slice(-10);
   }, [records]);
 
   if (!points.length) {
-    return <p className="muted">Ainda não existem avaliações suficientes para apresentar a evolução.</p>;
+    return (
+      <p className="muted">
+        Ainda não existem avaliações suficientes para apresentar a evolução.
+      </p>
+    );
   }
 
-  const path = points.map((p, i) =>
-    `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`
-  ).join(' ');
+  const chartWidth = Math.max(520, points.length * 65 + 80);
+  const chartHeight = 250;
+  const left = 40;
+  const right = chartWidth - 25;
+  const top = 25;
+  const bottom = 185;
+
+  const getX = index => (
+    points.length === 1
+      ? (left + right) / 2
+      : left + index * ((right - left) / (points.length - 1))
+  );
+
+  const getY = value => bottom - (Number(value || 0) * (bottom - top) / 10);
 
   return (
     <div>
       <p className="muted">
-        Índice ilustrativo de sintomas físicos, calculado a partir das avaliações registadas.
-        Não corresponde a uma escala clínica validada.
+        Evolução individual dos seis sintomas nas últimas avaliações.
+        Escala de 0 a 10, em que 0 representa menor intensidade e 10 maior intensidade.
+        Gráfico ilustrativo, não correspondente a uma escala clínica validada.
       </p>
 
       <div style={{ width: '100%', overflowX: 'auto' }}>
-        <svg viewBox="0 0 390 220" style={{ width: '100%', minWidth: '280px' }}>
-          {[35, 70, 105, 140, 175].map(y => (
-            <line
-              key={y}
-              x1="25"
-              y1={y}
-              x2="370"
-              y2={y}
-              stroke="#e5e7eb"
-              strokeDasharray="4 4"
-            />
-          ))}
+        <svg
+          viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+          style={{ width: '100%', minWidth: '480px' }}
+        >
+          {[0, 2, 4, 6, 8, 10].map(value => {
+            const y = getY(value);
 
-          <text x="4" y="39" fontSize="10" fill="#6b7280">10</text>
-          <text x="10" y="109" fontSize="10" fill="#6b7280">5</text>
-          <text x="10" y="178" fontSize="10" fill="#6b7280">0</text>
+            return (
+              <g key={value}>
+                <line
+                  x1={left}
+                  y1={y}
+                  x2={right}
+                  y2={y}
+                  stroke="#e5e7eb"
+                  strokeDasharray="4 4"
+                />
+                <text
+                  x="25"
+                  y={y + 4}
+                  textAnchor="end"
+                  fontSize="11"
+                  fill="#6b7280"
+                >
+                  {value}
+                </text>
+              </g>
+            );
+          })}
 
-          <path
-            d={path}
-            fill="none"
-            stroke="#9b5878"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          {symptoms.map(symptom => {
+            const path = points.map((item, index) => {
+              const value = item.answers?.[symptom.key] ?? 0;
+              return `${index === 0 ? 'M' : 'L'} ${getX(index)} ${getY(value)}`;
+            }).join(' ');
 
-          {points.map((p, i) => (
-            <g key={i}>
-              <circle cx={p.x} cy={p.y} r="5" fill="#9b5878" />
-              <text
-                x={p.x}
-                y="198"
-                textAnchor="middle"
-                fontSize="10"
-                fill="#6b7280"
-              >
-                {p.date}
-              </text>
-            </g>
+            return (
+              <g key={symptom.key}>
+                <path
+                  d={path}
+                  fill="none"
+                  stroke={symptom.color}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {points.map((item, index) => {
+                  const value = item.answers?.[symptom.key] ?? 0;
+
+                  return (
+                    <circle
+                      key={`${symptom.key}-${item.id}`}
+                      cx={getX(index)}
+                      cy={getY(value)}
+                      r="4"
+                      fill={symptom.color}
+                    />
+                  );
+                })}
+              </g>
+            );
+          })}
+
+          {points.map((item, index) => (
+            <text
+              key={item.id}
+              x={getX(index)}
+              y="207"
+              textAnchor="middle"
+              fontSize="10"
+              fill="#6b7280"
+            >
+              {new Date(item.created_at).toLocaleDateString('pt-PT', {
+                day: '2-digit',
+                month: '2-digit'
+              })}
+            </text>
           ))}
         </svg>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-        <small className="muted">0 = menor intensidade</small>
-        <small className="muted">10 = maior intensidade</small>
+      <div style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '12px 18px',
+        marginTop: 12
+      }}>
+        {symptoms.map(symptom => (
+          <div
+            key={symptom.key}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 13
+            }}
+          >
+            <span style={{
+              width: 10,
+              height: 10,
+              borderRadius: '50%',
+              background: symptom.color,
+              display: 'inline-block'
+            }} />
+            {symptom.label}
+          </div>
+        ))}
       </div>
     </div>
   );

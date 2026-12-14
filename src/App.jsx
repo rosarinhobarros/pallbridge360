@@ -291,6 +291,7 @@ function App() {
     nausea: 0,
     sleep: 0,
     appetite: 0,
+    dailyImpact: 'Nenhum',
     mood: 'Tranquilo/a',
     emotionalSupport: 'Sim',
     socialSupport: 'Adequado',
@@ -942,6 +943,7 @@ function App() {
       nausea: 0,
       sleep: 0,
       appetite: 0,
+      dailyImpact: 'Nenhum',
       mood: 'Tranquilo/a',
       emotionalSupport: 'Sim',
       socialSupport: 'Adequado',
@@ -1581,6 +1583,22 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                             </label>
                           ))}
                         </div>
+                        
+                        <label>Quanto é que os sintomas interferem com as suas atividades diárias?
+  <select
+    value={assessment.dailyImpact}
+    onChange={e => setAssessment({
+      ...assessment,
+      dailyImpact: e.target.value
+    })}
+  >
+    <option>Nenhum</option>
+    <option>Ligeiro</option>
+    <option>Moderado</option>
+    <option>Elevado</option>
+    <option>Muito elevado</option>
+  </select>
+</label>
 
                         <label>Como se sente emocionalmente?
                           <select

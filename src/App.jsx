@@ -2161,18 +2161,12 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                                         }}
                                       />
 
-                                      <div style={{
+                                                                            <div style={{
                                         display: 'flex',
                                         gap: 8,
                                         flexWrap: 'wrap'
                                       }}>
                                         <button
-                                          type="button"
-                                          className="button secondary"
-                                          disabled={alertBusy || existingAlert.status === 'in_progress'}
-                                          onClick={() => updatePatientAlert(existingAlert.id, 'in_progress')}
-                                        >
-                                                                                 <button
                                           type="button"
                                           className="button secondary"
                                           disabled={alertBusy || !alertNotes.trim()}

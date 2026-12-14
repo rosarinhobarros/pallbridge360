@@ -1835,7 +1835,8 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                               
                             </div>
                           </div>
-                          <div style={{ marginTop: 24 }}>
+                         
+<div style={{ marginTop: 24 }}>
   <h4>Alertas criados manualmente</h4>
   <p className="muted">
     Acompanha o estado dos alertas associados aos registos dos doentes.
@@ -1858,10 +1859,25 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
       color: '#15803d'
     }
   ].map(group => (
-    <div key={group.title} style={{ marginTop: 18 }}>
-      <h4 style={{ color: group.color }}>
+    <details
+      key={group.title}
+      style={{
+        marginTop: 12,
+        border: '1px solid #e2e8f0',
+        borderRadius: 12,
+        padding: 14,
+        background: '#fff'
+      }}
+    >
+      <summary
+        style={{
+          cursor: 'pointer',
+          color: group.color,
+          fontWeight: 600
+        }}
+      >
         {group.title} ({group.alerts.length})
-      </h4>
+      </summary>
 
       {group.alerts.length === 0 ? (
         <p className="muted">Não existem alertas neste grupo.</p>
@@ -1912,7 +1928,7 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
           );
         })
       )}
-    </div>
+    </details>
   ))}
 </div>
 

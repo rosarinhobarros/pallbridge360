@@ -2295,7 +2295,7 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                       </>
                     )}
 
-             whats       {/* PERFIL DO DOENTE SELECIONADO */}
+                    {/* PERFIL DO DOENTE SELECIONADO */}
                     {dashboardTab === 'overview' && selectedPatient && (
                       <>
                         <div className="content-card">

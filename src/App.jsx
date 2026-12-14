@@ -2348,121 +2348,174 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                           {loadingRecords ? (
                             <p className="muted">A carregar o histórico...</p>
                           ) : patientEntries.length ? (
-                            <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
-                              {patientEntries.map(item => {
-                                const answers = item.answers || {};
-                                const alreadyViewed = Boolean(viewedEntries[item.id]);
-                                const isPatientRecord = item.user_id === selectedPatient.id;
+                           
+<div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
+  {[
+    {
+      key: 'pending',
+      title: 'Por visualizar',
+      color: '#a16207'
+    },
+    {
+      key: 'viewed',
+      title: 'Visualizados',
+      color: '#15803d'
+    }
+  ].map(group => {
+    const recordsForGroup = patientEntries.filter(item =>
+      group.key === 'viewed'
+        ? Boolean(viewedEntries[item.id])
+        : !viewedEntries[item.id]
+    );
 
-                                const labels = {
-                                  pain: 'Dor',
-                                  fatigue: 'Cansaço',
-                                  breathlessness: 'Falta de ar',
-                                  nausea: 'Náuseas',
-                                  sleep: 'Dificuldade em dormir',
-                                  appetite: 'Falta de apetite',
-                                  mood: 'Estado emocional',
-                                  emotionalSupport: 'Apoio emocional',
-                                  socialSupport: 'Apoio social',
-                                  notes: 'Observações',
-                                  wellbeing: 'Bem-estar',
-                                  difficulties: 'Dificuldades',
-                                  needs: 'Necessidades'
-                                };
+    return (
+      <details
+        key={group.key}
+        style={{
+          border: '1px solid #e5e7eb',
+          borderRadius: 10,
+          padding: 14,
+          background: '#fff'
+        }}
+      >
+        <summary style={{
+          cursor: 'pointer',
+          fontWeight: 600,
+          color: group.color
+        }}>
+          {group.title} ({recordsForGroup.length})
+        </summary>
 
-                                return (
-                                  <details
-                                    key={item.id}
-                                    style={{
-                                      border: '1px solid #eadde5',
-                                      borderRadius: 12,
-                                      background: '#fff',
-                                      overflow: 'hidden'
-                                    }}
-                                  >
-                                    <summary style={{
-                                      display: 'flex',
-                                      justifyContent: 'space-between',
-                                      alignItems: 'center',
-                                      gap: 12,
-                                      flexWrap: 'wrap',
-                                      padding: 15,
-                                      cursor: 'pointer',
-                                      listStylePosition: 'inside'
-                                    }}>
-                                      <span style={{ display: 'grid', gap: 5 }}>
-                                        <strong>
-                                          {isPatientRecord ? 'Avaliação de bem-estar' : 'Registo do cuidador'}
-                                        </strong>
-                                        <small className="muted">
-                                          {new Date(item.created_at).toLocaleDateString('pt-PT', {
-                                            day: 'numeric',
-                                            month: 'long'
-                                          })} às {new Date(item.created_at).toLocaleTimeString('pt-PT', {
-                                            hour: '2-digit',
-                                            minute: '2-digit'
-                                          })}
-                                        </small>
-                                      </span>
+        <div style={{
+          display: 'grid',
+          gap: 10,
+          marginTop: 14
+        }}>
+          {recordsForGroup.map(item => {
+            const answers = item.answers || {};
+            const alreadyViewed = Boolean(viewedEntries[item.id]);
+            const isPatientRecord = item.user_id === selectedPatient.id;
 
-                                      <span style={{
-                                        fontSize: 12,
-                                        fontWeight: 600,
-                                        color: alreadyViewed ? '#15803d' : '#a16207',
-                                        background: alreadyViewed ? '#dcfce7' : '#fef3c7',
-                                        borderRadius: 20,
-                                        padding: '6px 10px'
-                                      }}>
-                                        {alreadyViewed ? 'Visualizado' : 'Por visualizar'}
-                                      </span>
-                                    </summary>
+            const labels = {
+              pain: 'Dor',
+              fatigue: 'Cansaço',
+              breathlessness: 'Falta de ar',
+              nausea: 'Náuseas',
+              sleep: 'Dificuldade em dormir',
+              appetite: 'Falta de apetite',
+              mood: 'Estado emocional',
+              emotionalSupport: 'Apoio emocional',
+              socialSupport: 'Apoio social',
+              notes: 'Observações',
+              wellbeing: 'Bem-estar',
+              difficulties: 'Dificuldades',
+              needs: 'Necessidades'
+            };
 
-                                    <div style={{
-                                      padding: 16,
-                                      borderTop: '1px solid #f1e7ed',
-                                      background: '#fdfbfc',
-                                      display: 'grid',
-                                      gap: 12
-                                    }}>
-                                      {Object.entries(answers).map(([key, value]) => (
-                                        <div key={key}>
-                                          <strong style={{ fontSize: 13, color: '#76536a' }}>
-                                            {labels[key] || key}
-                                          </strong>
-                                          <p style={{
-                                            margin: '4px 0 0',
-                                            whiteSpace: 'pre-wrap',
-                                            overflowWrap: 'anywhere',
-                                            fontSize: 14
-                                          }}>
-                                            {formatAnswer(value)}
-                                          </p>
-                                        </div>
-                                      ))}
+            return (
+              <details
+                key={item.id}
+                style={{
+                  border: '1px solid #eadde5',
+                  borderRadius: 12,
+                  background: '#fff',
+                  overflow: 'hidden'
+                }}
+              >
+                <summary style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                  flexWrap: 'wrap',
+                  padding: 15,
+                  cursor: 'pointer',
+                  listStylePosition: 'inside'
+                }}>
+                  <span style={{ display: 'grid', gap: 5 }}>
+                    <strong>
+                      {isPatientRecord ? 'Avaliação de bem-estar' : 'Registo do cuidador'}
+                    </strong>
+                    <small className="muted">
+                      {new Date(item.created_at).toLocaleDateString('pt-PT', {
+                        day: 'numeric',
+                        month: 'long'
+                      })} às {new Date(item.created_at).toLocaleTimeString('pt-PT', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </small>
+                  </span>
 
-                                      {alreadyViewed && (
-                                        <p style={{ color: '#15803d', fontSize: 12, margin: 0 }}>
-                                          Visualizado em {formatDate(viewedEntries[item.id])}
-                                        </p>
-                                      )}
+                  <span style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: alreadyViewed ? '#15803d' : '#a16207',
+                    background: alreadyViewed ? '#dcfce7' : '#fef3c7',
+                    borderRadius: 20,
+                    padding: '6px 10px'
+                  }}>
+                    {alreadyViewed ? 'Visualizado' : 'Por visualizar'}
+                  </span>
+                </summary>
 
-                                      {!alreadyViewed && (
-                                        <button
-                                          type="button"
-                                          className="button"
-                                          style={{ justifySelf: 'start', marginTop: 4 }}
-                                          disabled={viewingBusy === item.id}
-                                          onClick={() => markAsViewed(item.id)}
-                                        >
-                                          <Eye size={16}/>
-                                          {viewingBusy === item.id ? 'A guardar...' : 'Marcar como visualizado'}
-                                        </button>
-                                      )}
-                                    </div>
-                                  </details>
-                                );
-                              })}
-                            </div>
+                <div style={{
+                  padding: 16,
+                  borderTop: '1px solid #f1e7ed',
+                  background: '#fdfbfc',
+                  display: 'grid',
+                  gap: 12
+                }}>
+                  {Object.entries(answers).map(([key, value]) => (
+                    <div key={key}>
+                      <strong style={{ fontSize: 13, color: '#76536a' }}>
+                        {labels[key] || key}
+                      </strong>
+                      <p style={{
+                        margin: '4px 0 0',
+                        whiteSpace: 'pre-wrap',
+                        overflowWrap: 'anywhere',
+                        fontSize: 14
+                      }}>
+                        {formatAnswer(value)}
+                      </p>
+                    </div>
+                  ))}
+
+                  {alreadyViewed && (
+                    <p style={{ color: '#15803d', fontSize: 12, margin: 0 }}>
+                      Visualizado em {formatDate(viewedEntries[item.id])}
+                    </p>
+                  )}
+
+                  {!alreadyViewed && (
+                    <button
+                      type="button"
+                      className="button"
+                      style={{ justifySelf: 'start', marginTop: 4 }}
+                      disabled={viewingBusy === item.id}
+                      onClick={() => markAsViewed(item.id)}
+                    >
+                      <Eye size={16}/>
+                      {viewingBusy === item.id ? 'A guardar...' : 'Marcar como visualizado'}
+                    </button>
+                  )}
+                </div>
+              </details>
+            );
+          })}
+
+          {recordsForGroup.length === 0 && (
+            <p className="muted">
+              Não existem registos nesta categoria.
+            </p>
+          )}
+        </div>
+      </details>
+    );
+  })}
+</div>
+
                           ) : (
                             <p className="muted" style={{ marginTop: 16 }}>
                               Este doente ainda não tem registos submetidos.

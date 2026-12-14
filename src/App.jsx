@@ -40,28 +40,40 @@ const specialties = [
   'Outra'
 ];
 
+
 const resources = [
   {
-    title: 'SNS 24',
-    description: 'Informação e orientação sobre saúde e serviços de saúde.',
-    url: 'https://www.sns24.gov.pt/'
+    title: 'O que são os cuidados paliativos?',
+    description: 'Vídeo introdutório sobre os objetivos dos cuidados paliativos.',
+    url: 'https://www.youtube.com/watch?v=Hb3tGeIhxVk',
+    audience: 'all'
   },
   {
-    title: 'Serviço Nacional de Saúde',
-    description: 'Portal oficial com informação sobre cuidados e serviços.',
-    url: 'https://www.sns.gov.pt/'
+    title: 'Vídeos educativos para cuidadores',
+    description: 'Vídeos sobre alimentação, higiene, prevenção de quedas e autocuidado.',
+    url: 'https://apoioaocuidador.azores.gov.pt/saber-mais/manuais-do-cuidador/',
+    audience: 'caregiver'
   },
   {
-    title: 'Cuidadores Portugal',
-    description: 'Informação e apoio dirigido a cuidadores informais.',
-    url: 'https://www.cuidadoresportugal.pt/'
+    title: 'Guia prático do cuidador informal',
+    description: 'Informação sobre direitos, apoios e formação para cuidadores.',
+    url: 'https://www.gov.pt/guias/guia-pratico-do-cuidador-informal',
+    audience: 'caregiver'
   },
   {
-    title: 'Direitos e apoio ao cuidador informal',
-    description: 'Informação sobre medidas de apoio aos cuidadores.',
-    url: 'https://www.seg-social.pt/'
+    title: 'Esclarecer e Cuidar — Liga Portuguesa Contra o Cancro',
+    description: 'Conteúdos de informação e apoio para pessoas com doença oncológica.',
+    url: 'https://www.ligacontracancro.pt/esclarecer-cuidar/',
+    audience: 'oncology'
+  },
+  {
+    title: 'Linha Cancro',
+    description: 'Informação e apoio para doentes oncológicos, familiares e cuidadores.',
+    url: 'https://www.ligacontracancro.pt/servicos/detalhe/url/apoio-informativo-linha-cancro/',
+    audience: 'oncology'
   }
 ];
+
 
 function formatDate(value) {
   if (!value) return 'Data não disponível';
@@ -392,11 +404,12 @@ function App() {
   const [alertBusy, setAlertBusy] = useState(false);
   const [dashboardAlerts, setDashboardAlerts] = useState([]);
 
-  const [caregiverPatient, setCaregiverPatient] = useState(null);
-  const [loadingCaregiverPatient, setLoadingCaregiverPatient] = useState(false);
+const [caregiverPatient, setCaregiverPatient] = useState(null);
+const [loadingCaregiverPatient, setLoadingCaregiverPatient] = useState(false);
+const [hasOncologyProfessional, setHasOncologyProfessional] = useState(false);
 
-  const [professionalNotes, setProfessionalNotes] = useState([]);
-  const [loadingNotes, setLoadingNotes] = useState(false);
+const [professionalNotes, setProfessionalNotes] = useState([]);
+const [loadingNotes, setLoadingNotes] = useState(false);
 
   const [dashboardTab, setDashboardTab] = useState('overview');
 
@@ -476,6 +489,7 @@ function App() {
       await loadCaregiverPatient();
     } else if (data.role === 'patient') {
       await loadEntries();
+       await loadOncologyAccess(session.user.id);
     }
   }
 
@@ -488,6 +502,48 @@ function App() {
 
     if (!error) setEntries(data || []);
     else setMessage('Não foi possível carregar os registos: ' + error.message);
+  }
+    async function loadOncologyAccess(patientId) {
+    if (!patientId) {
+      setHasOncologyProfessional(false);
+      return;
+    }
+
+    const { data: team, error: teamError } = await supabase
+      .from('patient_team_members')
+      .select('member_id')
+      .eq('patient_id', patientId)
+      .eq('member_role', 'professional');
+
+    if (teamError) {
+      setHasOncologyProfessional(false);
+      setMessage('Não foi possível verificar a equipa do doente: ' + teamError.message);
+      return;
+    }
+
+    const professionalIds = (team || []).map(item => item.member_id);
+
+    if (professionalIds.length === 0) {
+      setHasOncologyProfessional(false);
+      return;
+    }
+
+    const { data: professionals, error: professionalsError } = await supabase
+      .from('profiles')
+      .select('professional_specialty')
+      .in('id', professionalIds);
+
+    if (professionalsError) {
+      setHasOncologyProfessional(false);
+      setMessage('Não foi possível verificar as especialidades: ' + professionalsError.message);
+      return;
+    }
+
+    setHasOncologyProfessional(
+      (professionals || []).some(
+        item => item.professional_specialty === 'Oncologia'
+      )
+    );
   }
 
   async function loadCaregiverPatient() {
@@ -525,8 +581,9 @@ function App() {
       setMessage('Não foi possível carregar o doente associado: ' + patientError.message);
       setCaregiverPatient(null);
     } else {
-      setCaregiverPatient(patient);
-    }
+  setCaregiverPatient(patient);
+  await loadOncologyAccess(patient.id);
+}
 
     setLoadingCaregiverPatient(false);
   }
@@ -1895,6 +1952,51 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                 )}
 
    
+                                {profile.role !== 'professional' && (
+                  <div className="content-card">
+                    <h3><BookOpen size={19}/> Recursos educativos</h3>
+                    <p className="muted">
+                      Informação e materiais de apoio para doentes e cuidadores.
+                    </p>
+
+                    <div style={{ display: 'grid', gap: 14 }}>
+                      {resources
+  .filter(item =>
+    item.audience === 'all' ||
+    (item.audience === 'caregiver' && profile.role === 'caregiver') ||
+    (item.audience === 'oncology' && hasOncologyProfessional)
+  )
+  .map(item => (
+                        <article
+                          key={item.title}
+                          style={{
+                            border: '1px solid #e5e7eb',
+                            borderRadius: 12,
+                            padding: 16
+                          }}
+                        >
+                          <h4 style={{ marginTop: 0 }}>{item.title}</h4>
+                          <p className="muted">{item.description}</p>
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-button"
+                          >
+                            Consultar recurso <ExternalLink size={15}/>
+                          </a>
+                        </article>
+                      ))}
+                    </div>
+
+                    {hasOncologyProfessional && (
+                      <p className="fine-print">
+                        A sua equipa inclui um profissional de Oncologia.
+                        Poderá também consultar conteúdos educativos específicos desta área.
+                      </p>
+                    )}
+                  </div>
+                )}
                 {profile.role === 'professional' && (
                   <>
                     {dashboardTab === 'overview' && !selectedPatient && (

@@ -731,21 +731,28 @@ function App() {
     setMessage('Alerta criado com sucesso.');
   }
 
+  
   async function updatePatientAlert(alertId, newStatus) {
     setAlertBusy(true);
     setMessage('');
 
     const now = new Date().toISOString();
+    const note = alertNotes[alertId]?.trim();
+
+    const updateData = {
+      status: newStatus,
+      updated_at: now,
+      reviewed_at: newStatus === 'pending' ? null : now,
+      resolved_at: newStatus === 'resolved' ? now : null
+    };
+
+    if (note) {
+      updateData.notes = note;
+    }
 
     const { data, error } = await supabase
       .from('patient_alerts')
-      .update({
-        status: newStatus,
-        notes: alertNotes.trim(),
-        updated_at: now,
-        reviewed_at: newStatus === 'pending' ? null : now,
-        resolved_at: newStatus === 'resolved' ? now : null
-      })
+      .update(updateData)
       .eq('id', alertId)
       .eq('professional_id', session.user.id)
       .select()
@@ -762,10 +769,15 @@ function App() {
       previous.map(alert => alert.id === alertId ? data : alert)
     );
 
-    setAlertNotes('');
+    setAlertNotes(previous => ({
+      ...previous,
+      [alertId]: ''
+    }));
+
     await loadDashboardAlerts();
     setMessage('Estado do alerta atualizado.');
   }
+
   async function signUp(e) {
     e.preventDefault();
     setBusy(true);
@@ -2147,9 +2159,13 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                                         </strong>
                                       </p>
                                                                             <textarea
-                                        value={alertNotes}
-                                        onChange={(e) => setAlertNotes(e.target.value)}
-                                        placeholder="Regista o que foi feito ou a decisão tomada..."
+                                        value={alertNotes[existingAlert.id] || ''}
+onChange={(e) =>
+  setAlertNotes(previous => ({
+    ...previous,
+    [existingAlert.id]: e.target.value
+  }))
+}placeholder="Regista o que foi feito ou a decisão tomada..."
                                         rows={3}
                                         style={{
                                           width: '100%',
@@ -2169,7 +2185,7 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                                         <button
                                           type="button"
                                           className="button secondary"
-                                          disabled={alertBusy || !alertNotes.trim()}
+                                          disabled={alertBusy || !(alertNotes[existingAlert.id] || '').trim()}
                                           onClick={() => updatePatientAlert(existingAlert.id, existingAlert.status)}
                                         >
                                           Guardar nota

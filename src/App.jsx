@@ -319,7 +319,7 @@ function App() {
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [viewingBusy, setViewingBusy] = useState(null);
     const [alertRecords, setAlertRecords] = useState([]);
-  const [alertNotes, setAlertNotes] = useState('');
+  const [alertNotes, setAlertNotes] = useState({});
   const [alertBusy, setAlertBusy] = useState(false);
   const [dashboardAlerts, setDashboardAlerts] = useState([]);
 

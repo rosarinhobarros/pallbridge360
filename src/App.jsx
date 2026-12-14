@@ -384,6 +384,8 @@ function App() {
     needs: [],
     notes: ''
   });
+  const [patientAssessmentOpen, setPatientAssessmentOpen] = useState(false);
+const [caregiverAssessmentOpen, setCaregiverAssessmentOpen] = useState(false);
 
   const [note, setNote] = useState('');
   const [joinCode, setJoinCode] = useState('');
@@ -1060,6 +1062,13 @@ const [loadingNotes, setLoadingNotes] = useState(false);
     }
 
     setMessage('Registo guardado com sucesso.');
+    if (profile.role === 'patient') {
+  setPatientAssessmentOpen(false);
+}
+
+if (profile.role === 'caregiver') {
+  setCaregiverAssessmentOpen(false);
+}
 
     setAssessment({
       pain: 0,
@@ -1678,10 +1687,22 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                     </div>
 
                     <div className="content-card">
-                      <h3><Activity size={19}/> Avaliação de bem-estar</h3>
-                      <p className="muted">Registe como se tem sentido. Pode voltar a preencher esta avaliação sempre que necessário.</p>
+  <h3><Activity size={19}/> Avaliação de bem-estar</h3>
+  <p className="muted">
+    Registe como se tem sentido. Pode voltar a preencher esta avaliação sempre que necessário.
+  </p>
 
-                      <form onSubmit={saveCheckIn}>
+  <button
+    type="button"
+    className="button secondary"
+    onClick={() => setPatientAssessmentOpen(!patientAssessmentOpen)}
+    style={{ marginTop: 8 }}
+  >
+    {patientAssessmentOpen ? 'Fechar avaliação' : 'Preencher avaliação'}
+  </button>
+
+  {patientAssessmentOpen && (
+    <form onSubmit={saveCheckIn}>
                         <div className="range-grid">
                           {[
                             ['Dor', 'pain'],
@@ -1789,10 +1810,11 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                           {busy ? 'A guardar…' : 'Guardar avaliação'}
                         </button>
                       </form>
-                    </div>
+)}
+</div>
 
-                    <div className="content-card">
-                      <h3><TrendingUp size={19}/> Os meus registos recentes</h3>
+<div className="content-card">
+  <h3><TrendingUp size={19}/> Os meus registos recentes</h3>
                       <EvolutionChart records={entries}/>
                     </div>
                   </>
@@ -1865,10 +1887,20 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                     )}
 
                     <div className="content-card">
-                      <h3><Heart size={19}/> Como se tem sentido?</h3>
-                      <p className="muted">O seu bem-estar também é importante. Registe as dificuldades e o apoio de que precisa.</p>
+  <h3><Heart size={19}/> Como se tem sentido?</h3>
+  <p className="muted">O seu bem-estar também é importante. Registe as dificuldades e o apoio de que precisa.</p>
 
-                      <form onSubmit={saveCheckIn}>
+  <button
+    type="button"
+    className="button secondary"
+    onClick={() => setCaregiverAssessmentOpen(!caregiverAssessmentOpen)}
+    style={{ marginTop: 8 }}
+  >
+    {caregiverAssessmentOpen ? 'Fechar avaliação' : 'Preencher avaliação'}
+  </button>
+
+  {caregiverAssessmentOpen && (
+    <form onSubmit={saveCheckIn}>
                         <label>Como avalia o seu bem-estar?
                           <select
                             value={care.wellbeing}
@@ -1945,11 +1977,12 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
 
                         <button className="button" disabled={busy}>
                           {busy ? 'A guardar…' : 'Guardar registo'}
-                        </button>
-                      </form>
-                    </div>
-                  </>
-                )}
+</button>
+</form>
+)}
+</div>
+</>
+)}
 
    
                                {profile.role === 'patient' && (

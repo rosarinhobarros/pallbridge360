@@ -2145,132 +2145,173 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                           </p>
 
                          
-<div style={{ display: 'grid', gap: 10, marginTop: 16 }}>
-  {patientEntries.filter(record => record.user_id === selectedPatient.id).map(record => {
-    const existingAlert = alertRecords.find(
-      alert => alert.check_in_id === record.id
-    );
+
+<div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
+  {[
+    {
+      key: 'pending',
+      title: 'Por analisar',
+      color: '#b91c1c'
+    },
+    {
+      key: 'in_progress',
+      title: 'Em acompanhamento',
+      color: '#a16207'
+    },
+    {
+      key: 'resolved',
+      title: 'Resolvidos',
+      color: '#15803d'
+    }
+  ].map(group => {
+    const recordsForGroup = patientEntries.filter(record => {
+      if (record.user_id !== selectedPatient.id) return false;
+
+      const alert = alertRecords.find(
+        item => item.check_in_id === record.id
+      );
+
+      if (group.key === 'pending') {
+        return !alert || alert.status === 'pending';
+      }
+
+      return alert?.status === group.key;
+    });
 
     return (
       <details
-        key={record.id}
+        key={group.key}
         style={{
-          padding: 14,
           border: '1px solid #e5e7eb',
           borderRadius: 10,
+          padding: 14,
           background: '#fff'
         }}
       >
         <summary style={{
           cursor: 'pointer',
-          fontWeight: 600
+          fontWeight: 600,
+          color: group.color
         }}>
-          <span>
-            Registo de {new Date(record.created_at).toLocaleDateString('pt-PT')}
-          </span>
-          <span style={{
-            display: 'block',
-            fontSize: 13,
-            fontWeight: 400,
-            color: '#64748b',
-            marginTop: 4
-          }}>
-            {existingAlert
-              ? existingAlert.status === 'pending'
-                ? 'Por analisar'
-                : existingAlert.status === 'in_progress'
-                ? 'Em acompanhamento'
-                : 'Resolvido'
-              : 'Sem alerta criado'}
-          </span>
+          {group.title} ({recordsForGroup.length})
         </summary>
 
-        {existingAlert ? (
-          <div style={{ marginTop: 14 }}>
-            <p>
-              Estado: <strong>
-                {existingAlert.status === 'pending'
-                  ? 'Por analisar'
-                  : existingAlert.status === 'in_progress'
-                  ? 'Em acompanhamento'
-                  : 'Resolvido'}
-              </strong>
+        <div style={{
+          display: 'grid',
+          gap: 12,
+          marginTop: 14
+        }}>
+          {recordsForGroup.map(record => {
+            const existingAlert = alertRecords.find(
+              alert => alert.check_in_id === record.id
+            );
+
+            return (
+              <div
+                key={record.id}
+                style={{
+                  padding: 12,
+                  border: '1px solid #e5e7eb',
+                  borderRadius: 8
+                }}
+              >
+                <strong>
+                  Registo de {new Date(record.created_at).toLocaleDateString('pt-PT')}
+                </strong>
+
+                {existingAlert ? (
+                  <div style={{ marginTop: 10 }}>
+                    <p>
+                      Estado: <strong>
+                        {existingAlert.status === 'pending'
+                          ? 'Por analisar'
+                          : existingAlert.status === 'in_progress'
+                          ? 'Em acompanhamento'
+                          : 'Resolvido'}
+                      </strong>
+                    </p>
+
+                    <textarea
+                      value={alertNotes[existingAlert.id] || ''}
+                      onChange={(e) =>
+                        setAlertNotes(previous => ({
+                          ...previous,
+                          [existingAlert.id]: e.target.value
+                        }))
+                      }
+                      placeholder="Regista o que foi feito ou a decisão tomada..."
+                      rows={3}
+                      style={{
+                        width: '100%',
+                        padding: 10,
+                        marginBottom: 10,
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        resize: 'vertical'
+                      }}
+                    />
+
+                    <div style={{
+                      display: 'flex',
+                      gap: 8,
+                      flexWrap: 'wrap'
+                    }}>
+                      <button
+                        type="button"
+                        className="button secondary"
+                        disabled={alertBusy || !(alertNotes[existingAlert.id] || '').trim()}
+                        onClick={() => updatePatientAlert(existingAlert.id, existingAlert.status)}
+                      >
+                        Guardar nota
+                      </button>
+
+                      <button
+                        type="button"
+                        className="button secondary"
+                        disabled={alertBusy || existingAlert.status === 'in_progress'}
+                        onClick={() => updatePatientAlert(existingAlert.id, 'in_progress')}
+                      >
+                        Em acompanhamento
+                      </button>
+
+                      <button
+                        type="button"
+                        className="button secondary"
+                        disabled={alertBusy || existingAlert.status === 'resolved'}
+                        onClick={() => updatePatientAlert(existingAlert.id, 'resolved')}
+                      >
+                        Resolver alerta
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 10 }}>
+                    <p className="muted">Ainda não tem alerta criado.</p>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={alertBusy}
+                      onClick={() => createPatientAlert(record)}
+                    >
+                      Criar alerta
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {recordsForGroup.length === 0 && (
+            <p className="muted">
+              Não existem registos nesta categoria.
             </p>
-
-            <textarea
-              value={alertNotes[existingAlert.id] || ''}
-              onChange={(e) =>
-                setAlertNotes(previous => ({
-                  ...previous,
-                  [existingAlert.id]: e.target.value
-                }))
-              }
-              placeholder="Regista o que foi feito ou a decisão tomada..."
-              rows={3}
-              style={{
-                width: '100%',
-                padding: 10,
-                marginBottom: 10,
-                borderRadius: 8,
-                border: '1px solid #d1d5db',
-                resize: 'vertical'
-              }}
-            />
-
-            <div style={{
-              display: 'flex',
-              gap: 8,
-              flexWrap: 'wrap'
-            }}>
-              <button
-                type="button"
-                className="button secondary"
-                disabled={alertBusy || !(alertNotes[existingAlert.id] || '').trim()}
-                onClick={() => updatePatientAlert(existingAlert.id, existingAlert.status)}
-              >
-                Guardar nota
-              </button>
-
-              <button
-                type="button"
-                className="button secondary"
-                disabled={alertBusy || existingAlert.status === 'in_progress'}
-                onClick={() => updatePatientAlert(existingAlert.id, 'in_progress')}
-              >
-                Em acompanhamento
-              </button>
-
-              <button
-                type="button"
-                className="button secondary"
-                disabled={alertBusy || existingAlert.status === 'resolved'}
-                onClick={() => updatePatientAlert(existingAlert.id, 'resolved')}
-              >
-                Resolver alerta
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="button secondary"
-            style={{ marginTop: 12 }}
-            disabled={alertBusy}
-            onClick={() => createPatientAlert(record)}
-          >
-            Criar alerta
-          </button>
-        )}
+          )}
+        </div>
       </details>
     );
   })}
-
-  {!patientEntries.some(record => record.user_id === selectedPatient.id) && (
-    <p className="muted">
-      Ainda não existem registos do doente para associar a alertas.
-    </p>
-  )}
 </div>
+
 
                         </div>
 

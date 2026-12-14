@@ -292,6 +292,7 @@ function App() {
     sleep: 0,
     appetite: 0,
     dailyImpact: 'Nenhum',
+    qualityOfLife: 'Boa',
     mood: 'Tranquilo/a',
     emotionalSupport: 'Sim',
     socialSupport: 'Adequado',
@@ -944,6 +945,7 @@ function App() {
       sleep: 0,
       appetite: 0,
       dailyImpact: 'Nenhum',
+      qualityOfLife: 'Boa',
       mood: 'Tranquilo/a',
       emotionalSupport: 'Sim',
       socialSupport: 'Adequado',
@@ -1597,6 +1599,21 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
     <option>Moderado</option>
     <option>Elevado</option>
     <option>Muito elevado</option>
+  </select>
+</label>
+                        <label>Como avalia a sua qualidade de vida neste momento?
+  <select
+    value={assessment.qualityOfLife}
+    onChange={e => setAssessment({
+      ...assessment,
+      qualityOfLife: e.target.value
+    })}
+  >
+    <option>Muito boa</option>
+    <option>Boa</option>
+    <option>Razoável</option>
+    <option>Má</option>
+    <option>Muito má</option>
   </select>
 </label>
 

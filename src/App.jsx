@@ -1952,7 +1952,7 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                 )}
 
    
-                                {profile.role !== 'professional' && (
+                               {profile.role === 'patient' && (
                   <div className="content-card">
                     <h3><BookOpen size={19}/> Recursos educativos</h3>
                     <p className="muted">

@@ -2091,7 +2091,7 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                       </>
                     )}
 
-                    {/* PERFIL DO DOENTE SELECIONADO */}
+             whats       {/* PERFIL DO DOENTE SELECIONADO */}
                     {dashboardTab === 'overview' && selectedPatient && (
                       <>
                         <div className="content-card">
@@ -2144,109 +2144,134 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                             e acompanha o seu estado.
                           </p>
 
-                          <div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
-                            {patientEntries.filter(record => record.user_id === selectedPatient.id).map(record => {
-                              const existingAlert = alertRecords.find(
-                                alert => alert.check_in_id === record.id
-                              );
+                         
+<div style={{ display: 'grid', gap: 10, marginTop: 16 }}>
+  {patientEntries.filter(record => record.user_id === selectedPatient.id).map(record => {
+    const existingAlert = alertRecords.find(
+      alert => alert.check_in_id === record.id
+    );
 
-                              return (
-                                <div
-                                  key={record.id}
-                                  style={{
-                                    padding: 14,
-                                    border: '1px solid #e5e7eb',
-                                    borderRadius: 10
-                                  }}
-                                >
-                                  <strong>
-                                    Registo de {new Date(record.created_at).toLocaleDateString('pt-PT')}
-                                  </strong>
+    return (
+      <details
+        key={record.id}
+        style={{
+          padding: 14,
+          border: '1px solid #e5e7eb',
+          borderRadius: 10,
+          background: '#fff'
+        }}
+      >
+        <summary style={{
+          cursor: 'pointer',
+          fontWeight: 600
+        }}>
+          <span>
+            Registo de {new Date(record.created_at).toLocaleDateString('pt-PT')}
+          </span>
+          <span style={{
+            display: 'block',
+            fontSize: 13,
+            fontWeight: 400,
+            color: '#64748b',
+            marginTop: 4
+          }}>
+            {existingAlert
+              ? existingAlert.status === 'pending'
+                ? 'Por analisar'
+                : existingAlert.status === 'in_progress'
+                ? 'Em acompanhamento'
+                : 'Resolvido'
+              : 'Sem alerta criado'}
+          </span>
+        </summary>
 
-                                  {existingAlert ? (
-                                    <div style={{ marginTop: 8 }}>
-                                      <p>
-                                        Estado: <strong>
-                                          {existingAlert.status === 'pending'
-                                            ? 'Por analisar'
-                                            : existingAlert.status === 'in_progress'
-                                            ? 'Em acompanhamento'
-                                            : 'Resolvido'}
-                                        </strong>
-                                      </p>
-                                                                            <textarea
-                                        value={alertNotes[existingAlert.id] || ''}
-onChange={(e) =>
-  setAlertNotes(previous => ({
-    ...previous,
-    [existingAlert.id]: e.target.value
-  }))
-}placeholder="Regista o que foi feito ou a decisão tomada..."
-                                        rows={3}
-                                        style={{
-                                          width: '100%',
-                                          padding: 10,
-                                          marginBottom: 10,
-                                          borderRadius: 8,
-                                          border: '1px solid #d1d5db',
-                                          resize: 'vertical'
-                                        }}
-                                      />
+        {existingAlert ? (
+          <div style={{ marginTop: 14 }}>
+            <p>
+              Estado: <strong>
+                {existingAlert.status === 'pending'
+                  ? 'Por analisar'
+                  : existingAlert.status === 'in_progress'
+                  ? 'Em acompanhamento'
+                  : 'Resolvido'}
+              </strong>
+            </p>
 
-                                                                            <div style={{
-                                        display: 'flex',
-                                        gap: 8,
-                                        flexWrap: 'wrap'
-                                      }}>
-                                        <button
-                                          type="button"
-                                          className="button secondary"
-                                          disabled={alertBusy || !(alertNotes[existingAlert.id] || '').trim()}
-                                          onClick={() => updatePatientAlert(existingAlert.id, existingAlert.status)}
-                                        >
-                                          Guardar nota
-                                        </button>
+            <textarea
+              value={alertNotes[existingAlert.id] || ''}
+              onChange={(e) =>
+                setAlertNotes(previous => ({
+                  ...previous,
+                  [existingAlert.id]: e.target.value
+                }))
+              }
+              placeholder="Regista o que foi feito ou a decisão tomada..."
+              rows={3}
+              style={{
+                width: '100%',
+                padding: 10,
+                marginBottom: 10,
+                borderRadius: 8,
+                border: '1px solid #d1d5db',
+                resize: 'vertical'
+              }}
+            />
 
-                                        <button
-                                          type="button"
-                                          className="button secondary"
-                                          disabled={alertBusy || existingAlert.status === 'in_progress'}
-                                          onClick={() => updatePatientAlert(existingAlert.id, 'in_progress')}
-                                        >
-                                          Em acompanhamento
-                                        </button>
+            <div style={{
+              display: 'flex',
+              gap: 8,
+              flexWrap: 'wrap'
+            }}>
+              <button
+                type="button"
+                className="button secondary"
+                disabled={alertBusy || !(alertNotes[existingAlert.id] || '').trim()}
+                onClick={() => updatePatientAlert(existingAlert.id, existingAlert.status)}
+              >
+                Guardar nota
+              </button>
 
-                                        <button
-                                          type="button"
-                                          className="button secondary"
-                                          disabled={alertBusy || existingAlert.status === 'resolved'}
-                                          onClick={() => updatePatientAlert(existingAlert.id, 'resolved')}
-                                        >
-                                          Resolver alerta
-                                        </button>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      className="button secondary"
-                                      style={{ marginTop: 8 }}
-                                      disabled={alertBusy}
-                                      onClick={() => createPatientAlert(record)}
-                                    >
-                                      Criar alerta
-                                    </button>
-                                  )}
-                                </div>
-                              );
-                            })}
+              <button
+                type="button"
+                className="button secondary"
+                disabled={alertBusy || existingAlert.status === 'in_progress'}
+                onClick={() => updatePatientAlert(existingAlert.id, 'in_progress')}
+              >
+                Em acompanhamento
+              </button>
 
-                            {!patientEntries.some(record => record.user_id === selectedPatient.id) && (
-                              <p className="muted">
-                                Ainda não existem registos do doente para associar a alertas.
-                              </p>
-                            )}
-                          </div>
+              <button
+                type="button"
+                className="button secondary"
+                disabled={alertBusy || existingAlert.status === 'resolved'}
+                onClick={() => updatePatientAlert(existingAlert.id, 'resolved')}
+              >
+                Resolver alerta
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="button secondary"
+            style={{ marginTop: 12 }}
+            disabled={alertBusy}
+            onClick={() => createPatientAlert(record)}
+          >
+            Criar alerta
+          </button>
+        )}
+      </details>
+    );
+  })}
+
+  {!patientEntries.some(record => record.user_id === selectedPatient.id) && (
+    <p className="muted">
+      Ainda não existem registos do doente para associar a alertas.
+    </p>
+  )}
+</div>
+
                         </div>
 
                         <div className="content-card">

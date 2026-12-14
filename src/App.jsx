@@ -694,76 +694,42 @@ function App() {
 
     setMessage('Registo marcado como visualizado.');
   }
-  async function createPatientAlert(record) {
-  if (!selectedPatient || !record || record.user_id !== selectedPatient.id) {
-    return;
-  }
-
-  setAlertBusy(true);
-  setMessage('');
-
-  const { data, error } = await supabase
-    .from('patient_alerts')
-    .insert({
-      patient_id: selectedPatient.id,
-      professional_id: session.user.id,
-      check_in_id: record.id,
-      status: 'pending',
-      notes: ''
-    })
-    .select()
-    .single();
-
-  setAlertBusy(false);
-
-  if (error) {
-    if (error.code === '23505') {
-      setMessage('Já existe um alerta associado a este registo.');
-      await openPatient(selectedPatient);
-    } else {
-      setMessage('Não foi possível criar o alerta: ' + error.message);
+   async function createPatientAlert(record) {
+    if (!selectedPatient || !record || record.user_id !== selectedPatient.id) {
+      return;
     }
-    return;
+
+    setAlertBusy(true);
+    setMessage('');
+
+    const { data, error } = await supabase
+      .from('patient_alerts')
+      .insert({
+        patient_id: selectedPatient.id,
+        professional_id: session.user.id,
+        check_in_id: record.id,
+        status: 'pending',
+        notes: ''
+      })
+      .select()
+      .single();
+
+    setAlertBusy(false);
+
+    if (error) {
+      if (error.code === '23505') {
+        setMessage('Já existe um alerta associado a este registo.');
+        await openPatient(selectedPatient);
+      } else {
+        setMessage('Não foi possível criar o alerta: ' + error.message);
+      }
+      return;
+    }
+
+    setAlertRecords(previous => [data, ...previous]);
+    await loadDashboardAlerts();
+    setMessage('Alerta criado com sucesso.');
   }
-
-  setAlertRecords(previous => [data, ...previous]);
-  await loadDashboardAlerts();
-  setMessage('Alerta criado com sucesso.');
-}
-
-async function updatePatientAlert(alertId, newStatus) {
-  setAlertBusy(true);
-  setMessage('');
-
-  const now = new Date().toISOString();
-
-  const { data, error } = await supabase
-    .from('patient_alerts')
-    .update({
-      status: newStatus,
-      updated_at: now,
-      reviewed_at: newStatus === 'pending' ? null : now,
-      resolved_at: newStatus === 'resolved' ? now : null
-    })
-    .eq('id', alertId)
-    .eq('professional_id', session.user.id)
-    .select()
-    .single();
-
-  setAlertBusy(false);
-
-  if (error) {
-    setMessage('Não foi possível atualizar o alerta: ' + error.message);
-    return;
-  }
-
-  setAlertRecords(previous =>
-    previous.map(alert => alert.id === alertId ? data : alert)
-  );
-
-  await loadDashboardAlerts();
-  setMessage('Estado do alerta atualizado.');
-}
 
   async function updatePatientAlert(alertId, newStatus) {
     setAlertBusy(true);
@@ -775,6 +741,7 @@ async function updatePatientAlert(alertId, newStatus) {
       .from('patient_alerts')
       .update({
         status: newStatus,
+        notes: alertNotes.trim(),
         updated_at: now,
         reviewed_at: newStatus === 'pending' ? null : now,
         resolved_at: newStatus === 'resolved' ? now : null
@@ -795,6 +762,8 @@ async function updatePatientAlert(alertId, newStatus) {
       previous.map(alert => alert.id === alertId ? data : alert)
     );
 
+    setAlertNotes('');
+    await loadDashboardAlerts();
     setMessage('Estado do alerta atualizado.');
   }
   async function signUp(e) {
@@ -2177,12 +2146,41 @@ const resolvedDashboardAlerts = dashboardAlerts.filter(
                                             : 'Resolvido'}
                                         </strong>
                                       </p>
+                                                                            <textarea
+                                        value={alertNotes}
+                                        onChange={(e) => setAlertNotes(e.target.value)}
+                                        placeholder="Regista o que foi feito ou a decisão tomada..."
+                                        rows={3}
+                                        style={{
+                                          width: '100%',
+                                          padding: 10,
+                                          marginBottom: 10,
+                                          borderRadius: 8,
+                                          border: '1px solid #d1d5db',
+                                          resize: 'vertical'
+                                        }}
+                                      />
 
                                       <div style={{
                                         display: 'flex',
                                         gap: 8,
                                         flexWrap: 'wrap'
                                       }}>
+                                        <button
+                                          type="button"
+                                          className="button secondary"
+                                          disabled={alertBusy || existingAlert.status === 'in_progress'}
+                                          onClick={() => updatePatientAlert(existingAlert.id, 'in_progress')}
+                                        >
+                                                                                 <button
+                                          type="button"
+                                          className="button secondary"
+                                          disabled={alertBusy || !alertNotes.trim()}
+                                          onClick={() => updatePatientAlert(existingAlert.id, existingAlert.status)}
+                                        >
+                                          Guardar nota
+                                        </button>
+
                                         <button
                                           type="button"
                                           className="button secondary"

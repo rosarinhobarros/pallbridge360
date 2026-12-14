@@ -398,11 +398,10 @@ function App() {
 
     setProfile(data);
 
-   if (data.role === 'professional') {
-  await loadPatients();
-  await loadProfessionalNotes();
-  await loadDashboardAlerts();
-}
+       if (data.role === 'professional') {
+      await loadPatients();
+      await loadProfessionalNotes();
+      await loadDashboardAlerts();
     } else if (data.role === 'caregiver') {
       await loadEntries();
       await loadCaregiverPatient();
